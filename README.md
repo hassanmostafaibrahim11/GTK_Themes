@@ -45,7 +45,7 @@ Manual Installation (From Source)
 🤝 Contributing
 
 Contributions, bug reports, and feature requests are always welcome! Feel free to open an issue or submit a pull request to help make "hassanoof themes" even better.
-<p><b> Preview </b></p>p>
+<p><b> Preview </b></p>
 <p>
   <img src="icons/themes_preview.png" width="49%" alt="Light mode">
   
