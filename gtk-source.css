@@ -1,0 +1,2123 @@
+/* gtk-source-version: 2 */
+/* ==================================================================
+   Minimal gtk.css for libadwaita apps
+   Keeps only: macOS window buttons (CSS colors + theme icons),
+   blue menu items (accent on hover/selection), uniform window
+   transparency, frosted sidebar, and removes the line under the
+   title bar and the menu borders.
+   Everything else falls back to the default libadwaita look.
+   ================================================================== */
+
+/* ملاحظة: Ptyxis و Text Editor مستثنيين من كل قواعد الخلفية والقوائم عن طريق
+   :not(.ptyxis-window):not(.org-gnome-TextEditor) عشان يديروا ألوانهم بنفسهم (فاتح وغامق).
+   أزرار النوافذ (القسم 3) لسه بتتطبق عليهم. */
+
+/* ==================================================================
+   التعديلات الجديدة في هذا الإصدار (مكتوب عليها "✱ تعديل جديد"):
+   ✱ 1) القسم 8: كروت المحتوى الأبيض في الوضع الفاتح بقت نسخة فاتحة
+        جداً من تدرج الخلفية بدل الأبيض الثابت.
+   ✱ 2) القسم 9: نفس الفكرة لكروت الحوارات (Properties وغيره)
+        بشفافية أقل عشان القراءة.
+   ✱ 3) القسم 8: كروت الوضع الغامق بقت بتدرج بني أفتح شوية من الخلفية.
+   ✱ 4) القسمين 8 و9: نافذة Properties والحوارات بقت أوضح (شفافية 3% بدل 10%)،
+        وكروتها في الوضع الغامق أوضح كمان.
+   باقي الملف زي ما هو بالظبط.
+   ================================================================== */
+
+
+/* ==================================================================
+   ✱ تعديل جديد (5): ثيمات بديلة جاهزة (5 غامق + 6 فاتح) في آخر الملف
+   (القسم 12 للغامق والقسم 13 للفاتح).
+   - الوضع الفاتح الافتراضي دلوقتي Ubuntu original (Sand cream اتشال). الغامق الافتراضي Ubuntu original كمان، والبني الغامق بقى اختيار عادي.
+   - كل ثيم بديل معلّق (متعطّل). تفعّله بمسح سطرين: السطر اللي بيبدأ بـ ▼▼
+     والسطر اللي بينتهي بـ ▲▲. هو بيتحط بعد الاختيار الحالي فبيغلبه تلقائي
+     من غير ما تمسح حاجة، ولو رجّعت التعليق يرجع اختيارك الحالي.
+   - كل ثيم فيه: الخلفية، القوائم المنبثقة (اللي منها قوائم سطح المكتب بعد
+     السكريبت)، سهم القائمة، نوافذ الحوار، الكروت (أفتح من التدرج)، كروت الحوارات، لون
+     الكتابة، وفولدرات Files.
+   ✱ تعديل جديد (6): سهم القوائم المنبثقة (الخازوق) بقى بلون جسم القائمة
+     للاختيار الحالي (القسم 11) ولكل ثيم بديل (بند 3 جواه).
+   - فهرس الثيمات:
+       غامق: 1 Midnight blue | 2 Deep plum | 3 Forest green |
+             4 Blended | 5 Royal violet
+       فاتح: 1 Sky mist | 2 Mint cream | 3 Lavender haze | 4 Peach glow | 5 Pistachio | 6 Silver cloud
+   - ملاحظة عن الفولدرات: لون أيقونة الفولدر نفسه بييجي من ثيم الأيقونات
+     (Yaru-red) مش من الـ CSS. اللي بيتغير هنا هو لون الـ hover والتحديد.
+   ================================================================== */
+
+
+/* ------------------------------------------------------------------
+   1) Window background: 90% color = 10% transparency
+      (lower the number for more transparency)
+   ------------------------------------------------------------------ */
+/* ------------------------------------------------------------------
+   1) Window background: تدرج بني غامق للنافذة كلها
+   ------------------------------------------------------------------ */
+
+/* الوضع الفاتح: زي الأصلي */
+window.background:not(.ptyxis-window):not(.org-gnome-TextEditor),
+window.background:backdrop:not(.ptyxis-window):not(.org-gnome-TextEditor) {
+  background-color: color-mix(in srgb, @window_bg_color 95%, transparent);
+}
+
+/* الوضع الغامق: تدرج بني */
+@media (prefers-color-scheme: dark) {
+  window.background:not(.ptyxis-window):not(.org-gnome-TextEditor) {
+    background-color: transparent;
+    background-image: linear-gradient(
+      135deg,
+      rgba(78, 50, 33, 0.88) 0%,
+      rgba(52, 32, 21, 0.90) 50%,
+      rgba(30, 18, 12, 0.92) 100%
+    );
+  }
+
+  /* النافذة غير نشطة: نفس التدرج بس أهدى شوية */
+  window.background:backdrop:not(.ptyxis-window):not(.org-gnome-TextEditor) {
+    background-color: transparent;
+    background-image: linear-gradient(
+      135deg,
+      rgba(66, 44, 30, 0.85) 0%,
+      rgba(46, 29, 20, 0.88) 50%,
+      rgba(28, 18, 12, 0.90) 100%
+    );
+  }
+}
+
+/* كل الطبقات الداخلية شفافة عشان التدرج الواحد هو اللي يبان */
+window:not(.ptyxis-window):not(.org-gnome-TextEditor) .view,
+window:not(.ptyxis-window):not(.org-gnome-TextEditor) .content-pane,
+window:not(.ptyxis-window):not(.org-gnome-TextEditor) .content-pane:backdrop,
+window:not(.ptyxis-window):not(.org-gnome-TextEditor) .sidebar-pane,
+window:not(.ptyxis-window):not(.org-gnome-TextEditor) .sidebar-pane:backdrop {
+  background-color: transparent;
+}
+
+/* من غير خط فاصل بين القائمة والمحتوى */
+window:not(.ptyxis-window):not(.org-gnome-TextEditor) .sidebar-pane:dir(ltr),
+window:not(.ptyxis-window):not(.org-gnome-TextEditor) .sidebar-pane:dir(rtl) {
+  border: none;
+}
+
+
+
+
+
+/* ------------------------------------------------------------------
+   2) Title bar: no black line underneath, same transparency as window
+   ------------------------------------------------------------------ */
+window:not(.ptyxis-window):not(.org-gnome-TextEditor) headerbar,
+window:not(.ptyxis-window):not(.org-gnome-TextEditor) headerbar:backdrop {
+  background-color: transparent;
+  border-bottom: none;
+  box-shadow: none;
+}
+
+window:not(.ptyxis-window):not(.org-gnome-TextEditor) toolbarview > .top-bar,
+window:not(.ptyxis-window):not(.org-gnome-TextEditor) toolbarview > .top-bar.raised,
+window:not(.ptyxis-window):not(.org-gnome-TextEditor) toolbarview > .top-bar.raised.border,
+window:not(.ptyxis-window):not(.org-gnome-TextEditor) toolbarview > .bottom-bar,
+window:not(.ptyxis-window):not(.org-gnome-TextEditor) toolbarview > .bottom-bar.raised,
+window:not(.ptyxis-window):not(.org-gnome-TextEditor) toolbarview > .bottom-bar.raised.border {
+  background-color: transparent;
+  border: none;
+  box-shadow: none;
+}
+
+
+/* ------------------------------------------------------------------
+   3) Window buttons: macOS colors, 16px circles, grey when inactive.
+   The icons (x, -, +) are the theme's own images from
+   ~/.config/gtk-4.0/windows-assets and show on hover / press.
+   ------------------------------------------------------------------ */
+window windowcontrols button.close,
+window windowcontrols button.minimize,
+window windowcontrols button.maximize {
+  min-width: 16px;
+  min-height: 16px;
+  padding: 0;
+  margin: 9px 4px;
+  border-radius: 9999px;
+  border: none;
+  box-shadow: none;
+  background-image: none;
+  background-position: center;
+  background-repeat: no-repeat;
+  background-size: 16px 16px;
+  color: transparent;
+}
+
+/* Hide the default symbolic icon, the theme image replaces it */
+window windowcontrols button.close image,
+window windowcontrols button.minimize image,
+window windowcontrols button.maximize image {
+  min-width: 8px;
+  min-height: 8px;
+  padding: 0;
+  margin: 0;
+  -gtk-icon-size: 8px;
+  color: transparent;
+}
+
+window windowcontrols button.close    { background-color: #ff5f57; }
+window windowcontrols button.minimize { background-color: #febc2e; }
+window windowcontrols button.maximize { background-color: #28c840; }
+
+/* Inactive window: grey buttons */
+window:backdrop windowcontrols button.close,
+window:backdrop windowcontrols button.minimize,
+window:backdrop windowcontrols button.maximize {
+  background-color: #5a5a5a;
+}
+
+/* Theme icons: hover, pressed, and hover on an inactive window */
+
+window windowcontrols button.close:hover {
+  background-color: transparent;
+  background-image: -gtk-scaled(url("windows-assets/titlebutton-close-hover-dark.png"), url("windows-assets/titlebutton-close-hover-dark@2.png"));
+}
+
+window windowcontrols button.close:active {
+  background-color: transparent;
+  background-image: -gtk-scaled(url("windows-assets/titlebutton-close-active-dark.png"), url("windows-assets/titlebutton-close-active-dark@2.png"));
+}
+
+window windowcontrols button.minimize:hover {
+  background-color: transparent;
+  background-image: -gtk-scaled(url("windows-assets/titlebutton-minimize-hover-dark.png"), url("windows-assets/titlebutton-minimize-hover-dark@2.png"));
+}
+
+window windowcontrols button.minimize:active {
+  background-color: transparent;
+  background-image: -gtk-scaled(url("windows-assets/titlebutton-minimize-active-dark.png"), url("windows-assets/titlebutton-minimize-active-dark@2.png"));
+}
+
+window windowcontrols button.maximize:hover {
+  background-color: transparent;
+  background-image: -gtk-scaled(url("windows-assets/titlebutton-maximize-hover-dark.png"), url("windows-assets/titlebutton-maximize-hover-dark@2.png"));
+}
+
+window windowcontrols button.maximize:active {
+  background-color: transparent;
+  background-image: -gtk-scaled(url("windows-assets/titlebutton-maximize-active-dark.png"), url("windows-assets/titlebutton-maximize-active-dark@2.png"));
+}
+
+window:backdrop windowcontrols button.close:hover {
+  background-color: transparent;
+  background-image: -gtk-scaled(url("windows-assets/titlebutton-close-backdrop-hover-dark.png"), url("windows-assets/titlebutton-close-backdrop-hover-dark@2.png"));
+}
+
+window:backdrop windowcontrols button.minimize:hover {
+  background-color: transparent;
+  background-image: -gtk-scaled(url("windows-assets/titlebutton-minimize-backdrop-hover-dark.png"), url("windows-assets/titlebutton-minimize-backdrop-hover-dark@2.png"));
+}
+
+window:backdrop windowcontrols button.maximize:hover {
+  background-color: transparent;
+  background-image: -gtk-scaled(url("windows-assets/titlebutton-maximize-backdrop-hover-dark.png"), url("windows-assets/titlebutton-maximize-backdrop-hover-dark@2.png"));
+}
+
+/* Maximized / fullscreen: the middle button shows the restore icon */
+
+window.maximized windowcontrols button.maximize:hover,
+window.fullscreen windowcontrols button.maximize:hover {
+  background-image: -gtk-scaled(url("windows-assets/titlebutton-restore-hover-dark.png"), url("windows-assets/titlebutton-restore-hover-dark@2.png"));
+}
+
+window.maximized windowcontrols button.maximize:active,
+window.fullscreen windowcontrols button.maximize:active {
+  background-image: -gtk-scaled(url("windows-assets/titlebutton-restore-active-dark.png"), url("windows-assets/titlebutton-restore-active-dark@2.png"));
+}
+
+window.maximized:backdrop windowcontrols button.maximize:hover,
+window.fullscreen:backdrop windowcontrols button.maximize:hover {
+  background-image: -gtk-scaled(url("windows-assets/titlebutton-restore-backdrop-hover-dark.png"), url("windows-assets/titlebutton-restore-backdrop-hover-dark@2.png"));
+}
+
+
+/* ------------------------------------------------------------------
+   4) Menu and sidebar items: blue text, accent color when selected
+   ------------------------------------------------------------------ */
+window:not(.ptyxis-window):not(.org-gnome-TextEditor) popover.menu modelbutton,
+window:not(.ptyxis-window):not(.org-gnome-TextEditor) popover.menu modelbutton label,
+window:not(.ptyxis-window):not(.org-gnome-TextEditor) .navigation-sidebar row,
+window:not(.ptyxis-window):not(.org-gnome-TextEditor) .navigation-sidebar row label,
+window:not(.ptyxis-window):not(.org-gnome-TextEditor) .navigation-sidebar row image {
+  color:/* #5aa9ff */#e6b97a;
+}
+
+window:not(.ptyxis-window):not(.org-gnome-TextEditor) popover.menu modelbutton:disabled,
+window:not(.ptyxis-window):not(.org-gnome-TextEditor) popover.menu modelbutton:disabled label {
+  color: alpha(#e6b97a, 0.4);
+}
+
+/* Hovered / selected item: accent color */
+window:not(.ptyxis-window):not(.org-gnome-TextEditor) popover.menu modelbutton:hover,
+window:not(.ptyxis-window):not(.org-gnome-TextEditor) popover.menu modelbutton:hover label,
+window:not(.ptyxis-window):not(.org-gnome-TextEditor) popover.menu modelbutton:selected,
+window:not(.ptyxis-window):not(.org-gnome-TextEditor) popover.menu modelbutton:selected label,
+window:not(.ptyxis-window):not(.org-gnome-TextEditor) .navigation-sidebar row:selected,
+window:not(.ptyxis-window):not(.org-gnome-TextEditor) .navigation-sidebar row:selected label,
+window:not(.ptyxis-window):not(.org-gnome-TextEditor) .navigation-sidebar row:selected image {
+  color: @accent_bg_color;
+}
+
+
+/* ------------------------------------------------------------------
+   5) Menu popovers: no border, no focus box, soft shadow only
+   ------------------------------------------------------------------ */
+window:not(.ptyxis-window):not(.org-gnome-TextEditor) popover > contents {
+  border: none;
+  outline: none;
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.35);
+}
+
+window:not(.ptyxis-window):not(.org-gnome-TextEditor) popover > arrow {
+  border: none;
+  box-shadow: none;
+}
+
+window:not(.ptyxis-window):not(.org-gnome-TextEditor) popover.menu modelbutton:focus,
+window:not(.ptyxis-window):not(.org-gnome-TextEditor) popover.menu modelbutton:focus-visible {
+  outline: none;
+  box-shadow: none;
+}
+
+
+
+
+
+/* ------------------------------------------------------------------
+   6) خلّي كل طبقات المحتوى شفافة عشان التدرج يظهر في النافذة كلها
+   ------------------------------------------------------------------ */
+window:not(.ptyxis-window):not(.org-gnome-TextEditor) .background,
+window:not(.ptyxis-window):not(.org-gnome-TextEditor) .view,
+window:not(.ptyxis-window):not(.org-gnome-TextEditor) viewport,
+window:not(.ptyxis-window):not(.org-gnome-TextEditor) scrolledwindow,
+window:not(.ptyxis-window):not(.org-gnome-TextEditor) stack,
+window:not(.ptyxis-window):not(.org-gnome-TextEditor) clamp,
+window:not(.ptyxis-window):not(.org-gnome-TextEditor) preferencespage,
+window:not(.ptyxis-window):not(.org-gnome-TextEditor) navigation-view,
+window:not(.ptyxis-window):not(.org-gnome-TextEditor) toolbarview,
+window:not(.ptyxis-window):not(.org-gnome-TextEditor) toolbarview > .content {
+  background-color: transparent;
+}
+
+
+
+
+/* ------------------------------------------------------------------
+   7) (اتشال) كان هنا تدرج Sand cream للوضع الفاتح
+   ------------------------------------------------------------------ */
+
+
+
+/* rgba(244, 232, 216, 0.74) 0%,
+      rgba(232, 211, 186, 0.76) 50%,
+      rgba(218, 192, 164, 0.80) 100%
+      */
+      /*
+      rgba(250, 238, 222, 0.78) 0%, 
+      rgba(238, 216, 190, 0.80) 50%,
+      rgba(222, 196, 166, 0.84) 100%
+      */
+      
+/* ------------------------------------------------------------------
+   8) القوائم والحوارات وكروت الخيارات
+   ------------------------------------------------------------------ */
+
+/* كل أنواع القوائم: نفس لون كتابة القائمة الجانبية */
+window:not(.ptyxis-window):not(.org-gnome-TextEditor) popover modelbutton,
+window:not(.ptyxis-window):not(.org-gnome-TextEditor) popover modelbutton label,
+window:not(.ptyxis-window):not(.org-gnome-TextEditor) popover listview > row,
+window:not(.ptyxis-window):not(.org-gnome-TextEditor) popover listview > row label,
+window:not(.ptyxis-window):not(.org-gnome-TextEditor) menuitem,
+window:not(.ptyxis-window):not(.org-gnome-TextEditor) menuitem label {
+  color: #e6b97a;
+}
+
+/* التحديد والـ hover: لون الـ accent */
+window:not(.ptyxis-window):not(.org-gnome-TextEditor) popover modelbutton:hover,
+window:not(.ptyxis-window):not(.org-gnome-TextEditor) popover modelbutton:hover label,
+window:not(.ptyxis-window):not(.org-gnome-TextEditor) popover modelbutton:selected,
+window:not(.ptyxis-window):not(.org-gnome-TextEditor) popover modelbutton:selected label,
+window:not(.ptyxis-window):not(.org-gnome-TextEditor) popover listview > row:hover,
+window:not(.ptyxis-window):not(.org-gnome-TextEditor) popover listview > row:hover label,
+window:not(.ptyxis-window):not(.org-gnome-TextEditor) popover listview > row:selected,
+window:not(.ptyxis-window):not(.org-gnome-TextEditor) popover listview > row:selected label,
+window:not(.ptyxis-window):not(.org-gnome-TextEditor) menuitem:hover,
+window:not(.ptyxis-window):not(.org-gnome-TextEditor) menuitem:hover label {
+  color: @accent_bg_color;
+}
+
+window:not(.ptyxis-window):not(.org-gnome-TextEditor) popover modelbutton:hover,
+window:not(.ptyxis-window):not(.org-gnome-TextEditor) popover modelbutton:selected,
+window:not(.ptyxis-window):not(.org-gnome-TextEditor) popover listview > row:hover,
+window:not(.ptyxis-window):not(.org-gnome-TextEditor) popover listview > row:selected,
+window:not(.ptyxis-window):not(.org-gnome-TextEditor) menuitem:hover {
+  background-color: alpha(@accent_bg_color, 0.16);
+}
+
+/* الوضع الفاتح */
+
+
+/* الوضع الغامق */
+@media (prefers-color-scheme: dark) {
+  /* القوائم المنبثقة (popover): زي ما كانت بالظبط */
+  window:not(.ptyxis-window):not(.org-gnome-TextEditor) popover > contents {
+    background-color: transparent;
+    background-image: linear-gradient(
+      135deg,
+      rgba(78, 50, 33, 0.97) 0%,
+      rgba(52, 32, 21, 0.97) 50%,
+      rgba(30, 18, 12, 0.98) 100%
+    );
+  }
+
+  /* ✱ تعديل جديد: نوافذ الحوار (Properties وغيره) في الوضع الغامق.
+     أغمق من قبل، والتدرج واضح (فرق كبير بين أول وآخر درجة)،
+     والشفافية خفيفة: 0.97 يعني 97% لون و3% شفافية.
+     عايزها أغمق: نزّل أرقام RGB. عايزها أقل شفافية: ارفع 0.97 (القصوى 1). */
+  window.dialog,
+  window.dialog:backdrop,
+  window.messagedialog,
+  window.messagedialog:backdrop {
+    background-color: transparent;
+    background-image: linear-gradient(
+      135deg,
+      rgba(122, 82, 58, 0.97) 0%,
+      rgba(82, 53, 37, 0.97) 50%,
+      rgba(42, 25, 17, 0.97) 100%
+    );
+  }
+
+  /* ✱ تعديل جديد (3): كروت الوضع الغامق (إعدادات Tweaks وغيرها).
+     قبل: لون ثابت rgba(255, 235, 215, 0.08).
+     بعد: تدرج بني بنفس اتجاه تدرج الخلفية (135deg) لكن أفتح منه شوية.
+     الخلفية بتبدأ من 78,50,33 وتنزل لـ 30,18,12، والكارت بيبدأ من 128,88,62.
+     عايزه أفتح: ارفع الأرقام الأخيرة (0.48 / 0.46 / 0.44) أو أرقام RGB.
+     عايزه أغمق وأقرب للخلفية: نزّلهم. */
+  window:not(.ptyxis-window):not(.org-gnome-TextEditor) .card,
+  window:not(.ptyxis-window):not(.org-gnome-TextEditor) .boxed-list,
+  window:not(.ptyxis-window):not(.org-gnome-TextEditor) .boxed-list-separate > row {
+    background-color: transparent;
+    background-image: linear-gradient(
+      135deg,
+      rgba(128, 88, 62, 0.48) 0%,
+      rgba(96, 64, 45, 0.46) 50%,
+      rgba(66, 42, 29, 0.44) 100%
+    );
+  }
+}
+
+
+
+/* ------------------------------------------------------------------
+   9) حوارات libadwaita العائمة (Properties وغيره)
+      خلفية أفتح وتدرج واضح، فاتح وغامق بنفس الفكرة
+   ------------------------------------------------------------------ */
+
+/* النافذة اللي ورا الحوار: من غير تعتيم إضافي */
+window:not(.ptyxis-window):not(.org-gnome-TextEditor) dialog-host > dimming,
+window:not(.ptyxis-window):not(.org-gnome-TextEditor) dimming {
+  background-color: transparent;
+  background-image: none;
+}
+
+/* الوضع الفاتح: من شبه أبيض لوردي واضح */
+
+
+/* الوضع الغامق: من بني دافي فاتح لبني غامق واضح */
+@media (prefers-color-scheme: dark) {
+  window:not(.ptyxis-window):not(.org-gnome-TextEditor) dialog,
+  window:not(.ptyxis-window):not(.org-gnome-TextEditor) dialog.floating,
+  window:not(.ptyxis-window):not(.org-gnome-TextEditor) dialog.bottom-sheet,
+  window:not(.ptyxis-window):not(.org-gnome-TextEditor) dialog .dialog-bin {
+    background-color: transparent;
+    /* ✱ تعديل جديد: أغمق، تدرج واضح، شفافية قليلة (97% لون) */
+    background-image: linear-gradient(
+      135deg,
+      rgba(122, 82, 58, 0.97) 0%,
+      rgba(82, 53, 37, 0.97) 50%,
+      rgba(42, 25, 17, 0.97) 100%
+    );
+  }
+
+  window:not(.ptyxis-window):not(.org-gnome-TextEditor) dialog .card,
+  window:not(.ptyxis-window):not(.org-gnome-TextEditor) dialog .boxed-list,
+  window:not(.ptyxis-window):not(.org-gnome-TextEditor) dialog .boxed-list-separate > row,
+  window:not(.ptyxis-window):not(.org-gnome-TextEditor).dialog .card,
+  window:not(.ptyxis-window):not(.org-gnome-TextEditor).dialog .boxed-list,
+  window:not(.ptyxis-window):not(.org-gnome-TextEditor).dialog .boxed-list-separate > row,
+  window:not(.ptyxis-window):not(.org-gnome-TextEditor).messagedialog .card,
+  window:not(.ptyxis-window):not(.org-gnome-TextEditor).messagedialog .boxed-list {
+    /* ✱ تعديل جديد: كروت الحوار = درجة أفتح من تدرج الحوار البني */
+    background-color: transparent;
+    background-image: linear-gradient(
+      135deg,
+      rgba(205, 150, 112, 0.46) 0%,
+      rgba(160, 112, 82, 0.42) 50%,
+      rgba(118, 80, 58, 0.40) 100%
+    );
+  }
+}
+
+
+
+
+/* ------------------------------------------------------------------
+   10) نص القوائم بدل الأزرق
+   ------------------------------------------------------------------ */
+@media (prefers-color-scheme: dark) {
+  window:not(.ptyxis-window):not(.org-gnome-TextEditor) popover.menu modelbutton,
+  window:not(.ptyxis-window):not(.org-gnome-TextEditor) popover.menu modelbutton label,
+  window:not(.ptyxis-window):not(.org-gnome-TextEditor) popover.menu modelbutton box,
+  window:not(.ptyxis-window):not(.org-gnome-TextEditor) popover.menu modelbutton .accelerator,
+  window:not(.ptyxis-window):not(.org-gnome-TextEditor) popover.menu modelbutton label.accelerator,
+  window:not(.ptyxis-window):not(.org-gnome-TextEditor) popover.menu modelbutton .dim-label,
+  window:not(.ptyxis-window):not(.org-gnome-TextEditor) popover.menu check,
+  window:not(.ptyxis-window):not(.org-gnome-TextEditor) popover.menu radio,
+  window:not(.ptyxis-window):not(.org-gnome-TextEditor) popover.menu arrow {
+    color: #e6b97a;
+  }
+
+  window:not(.ptyxis-window):not(.org-gnome-TextEditor) popover.menu modelbutton:disabled,
+  window:not(.ptyxis-window):not(.org-gnome-TextEditor) popover.menu modelbutton:disabled label,
+  window:not(.ptyxis-window):not(.org-gnome-TextEditor) popover.menu modelbutton:disabled .accelerator {
+    color: alpha(#e6b97a, 0.4);
+  }
+}
+
+
+
+window:not(.ptyxis-window):not(.org-gnome-TextEditor) popover.menu modelbutton:hover,
+window:not(.ptyxis-window):not(.org-gnome-TextEditor) popover.menu modelbutton:hover label,
+window:not(.ptyxis-window):not(.org-gnome-TextEditor) popover.menu modelbutton:hover .accelerator,
+window:not(.ptyxis-window):not(.org-gnome-TextEditor) popover.menu modelbutton:selected,
+window:not(.ptyxis-window):not(.org-gnome-TextEditor) popover.menu modelbutton:selected label {
+  color: @accent_bg_color;
+}
+
+
+/* ------------------------------------------------------------------
+   11) ✱ تعديل جديد (6): سهم القوائم المنبثقة (الخازوق)
+   المشكلة: السهم اللي بيشاور على الزرار (زي زرار القائمة في Files) كان
+   لونه الافتراضي رمادي أزرق غامق ومختلف عن جسم القائمة.
+   الحل: السهم ياخد لون جسم القائمة عند حافتها العليا. اللون مخلوط 40%
+   بين النقطة الأولى والتانية من تدرج القائمة لأن أعلى القائمة بيقع
+   تقريباً هناك، وبنفس الشفافية 0.97. لو لسه فيه فرق، غيّر الـ rgba بس.
+   ------------------------------------------------------------------ */
+
+/* الوضع الغامق: بني (من تدرج القائمة 78,50,33 و 52,32,21) */
+@media (prefers-color-scheme: dark) {
+  window:not(.ptyxis-window):not(.org-gnome-TextEditor) popover > arrow {
+    background-color: rgba(68, 43, 28, 0.97);
+    background-image: none;
+  }
+}
+
+
+
+
+/* ------------------------------------------------------------------
+   12) ثيمات بديلة للوضع الغامق (6 ثيمات، كلها معلّقة)
+   ------------------------------------------------------------------ */
+
+/* ==================================================================
+   ثيم الغامق رقم 1: Midnight blue (أزرق منتصف الليل)
+   اللون: خلفية النافذة من (30,42,68) ← (19,28,48) ← (10,15,28) | كتابة القوائم والـ sidebar #9db9e8
+   لتفعيله: امسح السطر اللي بيبدأ بـ ▼▼ والسطر اللي بينتهي بـ ▲▲ (جوه الثيم)،
+   فعّل ثيم الغامق واحد بس (لو فعّلت أكتر من واحد بيغلب الأخير).
+   اللي جوه الثيم بالترتيب (من غير تعليقات جواه عشان يتعلّق بسطرين بس):
+     1) خلفية النافذة العادية، وبعدها حالة النافذة غير النشطة (backdrop)
+     2) القوائم المنبثقة (popover): هي القوائم اللي السكريبت بياخد منها قوائم سطح المكتب
+     3) سهم القائمة (الخازوق): لونه بلون جسم القائمة عشان ما يبانش غامق ومختلف
+     4) نوافذ الحوار (window.dialog و messagedialog)
+     5) حوارات libadwaita العائمة (Properties وغيره: dialog و dialog-bin)
+     6) الكروت (card و boxed-list): نسخة أفتح من نفس التدرج
+     7) كروت الحوارات: درجة أفتح كمان من تدرج الحوار
+     8) لون كتابة القوائم والـ sidebar، ولون باهت للعناصر المعطلة
+     9) الفولدرات والملفات في Files: لون الـ hover والتحديد من لون الثيم
+   ================================================================== */
+/* ▼▼ ابدأ التعليق: امسح السطر ده لتفعيل ثيم Midnight blue ▼▼
+@media (prefers-color-scheme: dark) {
+  window.background:not(.ptyxis-window):not(.org-gnome-TextEditor) {
+    background-color: transparent;
+    background-image: linear-gradient(
+      135deg,
+      rgba(30, 42, 68, 0.90) 0%,
+      rgba(19, 28, 48, 0.92) 50%,
+      rgba(10, 15, 28, 0.94) 100%
+    );
+  }
+
+  window.background:backdrop:not(.ptyxis-window):not(.org-gnome-TextEditor) {
+    background-color: transparent;
+    background-image: linear-gradient(
+      135deg,
+      rgba(26, 37, 59, 0.87) 0%,
+      rgba(17, 24, 42, 0.89) 50%,
+      rgba(9, 13, 24, 0.91) 100%
+    );
+  }
+
+  window:not(.ptyxis-window):not(.org-gnome-TextEditor) popover > contents {
+    background-color: transparent;
+    background-image: linear-gradient(
+      135deg,
+      rgba(30, 42, 68, 0.97) 0%,
+      rgba(19, 28, 48, 0.97) 50%,
+      rgba(10, 15, 28, 0.98) 100%
+    );
+  }
+
+  window:not(.ptyxis-window):not(.org-gnome-TextEditor) popover > arrow {
+    background-color: rgba(26, 36, 60, 0.97);
+    background-image: none;
+  }
+
+  window.dialog,
+  window.dialog:backdrop,
+  window.messagedialog,
+  window.messagedialog:backdrop {
+    background-color: transparent;
+    background-image: linear-gradient(
+      135deg,
+      rgba(46, 65, 105, 0.97) 0%,
+      rgba(30, 45, 77, 0.97) 50%,
+      rgba(14, 21, 39, 0.97) 100%
+    );
+  }
+
+  window:not(.ptyxis-window):not(.org-gnome-TextEditor) dialog,
+  window:not(.ptyxis-window):not(.org-gnome-TextEditor) dialog.floating,
+  window:not(.ptyxis-window):not(.org-gnome-TextEditor) dialog.bottom-sheet,
+  window:not(.ptyxis-window):not(.org-gnome-TextEditor) dialog .dialog-bin {
+    background-color: transparent;
+    background-image: linear-gradient(
+      135deg,
+      rgba(46, 65, 105, 0.97) 0%,
+      rgba(30, 45, 77, 0.97) 50%,
+      rgba(14, 21, 39, 0.97) 100%
+    );
+  }
+
+  window:not(.ptyxis-window):not(.org-gnome-TextEditor) .card,
+  window:not(.ptyxis-window):not(.org-gnome-TextEditor) .boxed-list,
+  window:not(.ptyxis-window):not(.org-gnome-TextEditor) .boxed-list-separate > row {
+    background-color: transparent;
+    background-image: linear-gradient(
+      135deg,
+      rgba(51, 71, 116, 0.48) 0%,
+      rgba(35, 52, 89, 0.46) 50%,
+      rgba(21, 32, 59, 0.44) 100%
+    );
+  }
+
+  window:not(.ptyxis-window):not(.org-gnome-TextEditor) dialog .card,
+  window:not(.ptyxis-window):not(.org-gnome-TextEditor) dialog .boxed-list,
+  window:not(.ptyxis-window):not(.org-gnome-TextEditor) dialog .boxed-list-separate > row,
+  window:not(.ptyxis-window):not(.org-gnome-TextEditor).dialog .card,
+  window:not(.ptyxis-window):not(.org-gnome-TextEditor).dialog .boxed-list,
+  window:not(.ptyxis-window):not(.org-gnome-TextEditor).dialog .boxed-list-separate > row,
+  window:not(.ptyxis-window):not(.org-gnome-TextEditor).messagedialog .card,
+  window:not(.ptyxis-window):not(.org-gnome-TextEditor).messagedialog .boxed-list {
+    background-color: transparent;
+    background-image: linear-gradient(
+      135deg,
+      rgba(69, 97, 156, 0.46) 0%,
+      rgba(49, 73, 125, 0.42) 50%,
+      rgba(30, 45, 84, 0.40) 100%
+    );
+  }
+
+  window:not(.ptyxis-window):not(.org-gnome-TextEditor) popover.menu modelbutton,
+  window:not(.ptyxis-window):not(.org-gnome-TextEditor) popover.menu modelbutton label,
+  window:not(.ptyxis-window):not(.org-gnome-TextEditor) popover.menu modelbutton box,
+  window:not(.ptyxis-window):not(.org-gnome-TextEditor) popover.menu modelbutton .accelerator,
+  window:not(.ptyxis-window):not(.org-gnome-TextEditor) popover.menu modelbutton label.accelerator,
+  window:not(.ptyxis-window):not(.org-gnome-TextEditor) popover.menu modelbutton .dim-label,
+  window:not(.ptyxis-window):not(.org-gnome-TextEditor) popover.menu check,
+  window:not(.ptyxis-window):not(.org-gnome-TextEditor) popover.menu radio,
+  window:not(.ptyxis-window):not(.org-gnome-TextEditor) popover.menu arrow,
+  window:not(.ptyxis-window):not(.org-gnome-TextEditor) popover modelbutton,
+  window:not(.ptyxis-window):not(.org-gnome-TextEditor) popover modelbutton label,
+  window:not(.ptyxis-window):not(.org-gnome-TextEditor) popover listview > row,
+  window:not(.ptyxis-window):not(.org-gnome-TextEditor) popover listview > row label,
+  window:not(.ptyxis-window):not(.org-gnome-TextEditor) menuitem,
+  window:not(.ptyxis-window):not(.org-gnome-TextEditor) menuitem label,
+  window:not(.ptyxis-window):not(.org-gnome-TextEditor) .navigation-sidebar row,
+  window:not(.ptyxis-window):not(.org-gnome-TextEditor) .navigation-sidebar row label,
+  window:not(.ptyxis-window):not(.org-gnome-TextEditor) .navigation-sidebar row image {
+    color: #9db9e8;
+  }
+
+  window:not(.ptyxis-window):not(.org-gnome-TextEditor) popover.menu modelbutton:disabled,
+  window:not(.ptyxis-window):not(.org-gnome-TextEditor) popover.menu modelbutton:disabled label,
+  window:not(.ptyxis-window):not(.org-gnome-TextEditor) popover.menu modelbutton:disabled .accelerator {
+    color: alpha(#9db9e8, 0.4);
+  }
+
+  window:not(.ptyxis-window):not(.org-gnome-TextEditor) .nautilus-grid-view child:hover {
+    background-color: alpha(#9db9e8, 0.12);
+  }
+
+  window:not(.ptyxis-window):not(.org-gnome-TextEditor) .nautilus-grid-view child:selected {
+    background-color: alpha(#9db9e8, 0.22);
+  }
+}
+▲▲ نهاية ثيم Midnight blue: امسح السطر ده كمان ▲▲ */
+
+/* ==================================================================
+   ثيم الغامق رقم 2: Deep plum (بنفسجي برقوقي غامق)
+   اللون: خلفية النافذة من (70,38,66) ← (46,25,46) ← (25,14,29) | كتابة القوائم والـ sidebar #e8b4d8
+   لتفعيله: امسح السطر اللي بيبدأ بـ ▼▼ والسطر اللي بينتهي بـ ▲▲ (جوه الثيم)،
+   فعّل ثيم الغامق واحد بس (لو فعّلت أكتر من واحد بيغلب الأخير).
+   اللي جوه الثيم بالترتيب (من غير تعليقات جواه عشان يتعلّق بسطرين بس):
+     1) خلفية النافذة العادية، وبعدها حالة النافذة غير النشطة (backdrop)
+     2) القوائم المنبثقة (popover): هي القوائم اللي السكريبت بياخد منها قوائم سطح المكتب
+     3) سهم القائمة (الخازوق): لونه بلون جسم القائمة عشان ما يبانش غامق ومختلف
+     4) نوافذ الحوار (window.dialog و messagedialog)
+     5) حوارات libadwaita العائمة (Properties وغيره: dialog و dialog-bin)
+     6) الكروت (card و boxed-list): نسخة أفتح من نفس التدرج
+     7) كروت الحوارات: درجة أفتح كمان من تدرج الحوار
+     8) لون كتابة القوائم والـ sidebar، ولون باهت للعناصر المعطلة
+     9) الفولدرات والملفات في Files: لون الـ hover والتحديد من لون الثيم
+   ================================================================== */
+/* ▼▼ ابدأ التعليق: امسح السطر ده لتفعيل ثيم Deep plum ▼▼
+@media (prefers-color-scheme: dark) {
+  window.background:not(.ptyxis-window):not(.org-gnome-TextEditor) {
+    background-color: transparent;
+    background-image: linear-gradient(
+      135deg,
+      rgba(70, 38, 66, 0.90) 0%,
+      rgba(46, 25, 46, 0.92) 50%,
+      rgba(25, 14, 29, 0.94) 100%
+    );
+  }
+
+  window.background:backdrop:not(.ptyxis-window):not(.org-gnome-TextEditor) {
+    background-color: transparent;
+    background-image: linear-gradient(
+      135deg,
+      rgba(61, 33, 57, 0.87) 0%,
+      rgba(40, 22, 40, 0.89) 50%,
+      rgba(22, 12, 25, 0.91) 100%
+    );
+  }
+
+  window:not(.ptyxis-window):not(.org-gnome-TextEditor) popover > contents {
+    background-color: transparent;
+    background-image: linear-gradient(
+      135deg,
+      rgba(70, 38, 66, 0.97) 0%,
+      rgba(46, 25, 46, 0.97) 50%,
+      rgba(25, 14, 29, 0.98) 100%
+    );
+  }
+
+  window:not(.ptyxis-window):not(.org-gnome-TextEditor) popover > arrow {
+    background-color: rgba(60, 33, 58, 0.97);
+    background-image: none;
+  }
+
+  window.dialog,
+  window.dialog:backdrop,
+  window.messagedialog,
+  window.messagedialog:backdrop {
+    background-color: transparent;
+    background-image: linear-gradient(
+      135deg,
+      rgba(108, 59, 102, 0.97) 0%,
+      rgba(74, 40, 74, 0.97) 50%,
+      rgba(35, 20, 41, 0.97) 100%
+    );
+  }
+
+  window:not(.ptyxis-window):not(.org-gnome-TextEditor) dialog,
+  window:not(.ptyxis-window):not(.org-gnome-TextEditor) dialog.floating,
+  window:not(.ptyxis-window):not(.org-gnome-TextEditor) dialog.bottom-sheet,
+  window:not(.ptyxis-window):not(.org-gnome-TextEditor) dialog .dialog-bin {
+    background-color: transparent;
+    background-image: linear-gradient(
+      135deg,
+      rgba(108, 59, 102, 0.97) 0%,
+      rgba(74, 40, 74, 0.97) 50%,
+      rgba(35, 20, 41, 0.97) 100%
+    );
+  }
+
+  window:not(.ptyxis-window):not(.org-gnome-TextEditor) .card,
+  window:not(.ptyxis-window):not(.org-gnome-TextEditor) .boxed-list,
+  window:not(.ptyxis-window):not(.org-gnome-TextEditor) .boxed-list-separate > row {
+    background-color: transparent;
+    background-image: linear-gradient(
+      135deg,
+      rgba(119, 65, 112, 0.48) 0%,
+      rgba(85, 46, 85, 0.46) 50%,
+      rgba(52, 29, 61, 0.44) 100%
+    );
+  }
+
+  window:not(.ptyxis-window):not(.org-gnome-TextEditor) dialog .card,
+  window:not(.ptyxis-window):not(.org-gnome-TextEditor) dialog .boxed-list,
+  window:not(.ptyxis-window):not(.org-gnome-TextEditor) dialog .boxed-list-separate > row,
+  window:not(.ptyxis-window):not(.org-gnome-TextEditor).dialog .card,
+  window:not(.ptyxis-window):not(.org-gnome-TextEditor).dialog .boxed-list,
+  window:not(.ptyxis-window):not(.org-gnome-TextEditor).dialog .boxed-list-separate > row,
+  window:not(.ptyxis-window):not(.org-gnome-TextEditor).messagedialog .card,
+  window:not(.ptyxis-window):not(.org-gnome-TextEditor).messagedialog .boxed-list {
+    background-color: transparent;
+    background-image: linear-gradient(
+      135deg,
+      rgba(161, 87, 152, 0.46) 0%,
+      rgba(120, 65, 120, 0.42) 50%,
+      rgba(75, 42, 87, 0.40) 100%
+    );
+  }
+
+  window:not(.ptyxis-window):not(.org-gnome-TextEditor) popover.menu modelbutton,
+  window:not(.ptyxis-window):not(.org-gnome-TextEditor) popover.menu modelbutton label,
+  window:not(.ptyxis-window):not(.org-gnome-TextEditor) popover.menu modelbutton box,
+  window:not(.ptyxis-window):not(.org-gnome-TextEditor) popover.menu modelbutton .accelerator,
+  window:not(.ptyxis-window):not(.org-gnome-TextEditor) popover.menu modelbutton label.accelerator,
+  window:not(.ptyxis-window):not(.org-gnome-TextEditor) popover.menu modelbutton .dim-label,
+  window:not(.ptyxis-window):not(.org-gnome-TextEditor) popover.menu check,
+  window:not(.ptyxis-window):not(.org-gnome-TextEditor) popover.menu radio,
+  window:not(.ptyxis-window):not(.org-gnome-TextEditor) popover.menu arrow,
+  window:not(.ptyxis-window):not(.org-gnome-TextEditor) popover modelbutton,
+  window:not(.ptyxis-window):not(.org-gnome-TextEditor) popover modelbutton label,
+  window:not(.ptyxis-window):not(.org-gnome-TextEditor) popover listview > row,
+  window:not(.ptyxis-window):not(.org-gnome-TextEditor) popover listview > row label,
+  window:not(.ptyxis-window):not(.org-gnome-TextEditor) menuitem,
+  window:not(.ptyxis-window):not(.org-gnome-TextEditor) menuitem label,
+  window:not(.ptyxis-window):not(.org-gnome-TextEditor) .navigation-sidebar row,
+  window:not(.ptyxis-window):not(.org-gnome-TextEditor) .navigation-sidebar row label,
+  window:not(.ptyxis-window):not(.org-gnome-TextEditor) .navigation-sidebar row image {
+    color: #e8b4d8;
+  }
+
+  window:not(.ptyxis-window):not(.org-gnome-TextEditor) popover.menu modelbutton:disabled,
+  window:not(.ptyxis-window):not(.org-gnome-TextEditor) popover.menu modelbutton:disabled label,
+  window:not(.ptyxis-window):not(.org-gnome-TextEditor) popover.menu modelbutton:disabled .accelerator {
+    color: alpha(#e8b4d8, 0.4);
+  }
+
+  window:not(.ptyxis-window):not(.org-gnome-TextEditor) .nautilus-grid-view child:hover {
+    background-color: alpha(#e8b4d8, 0.12);
+  }
+
+  window:not(.ptyxis-window):not(.org-gnome-TextEditor) .nautilus-grid-view child:selected {
+    background-color: alpha(#e8b4d8, 0.22);
+  }
+}
+▲▲ نهاية ثيم Deep plum: امسح السطر ده كمان ▲▲ */
+
+/* ==================================================================
+   ثيم الغامق رقم 3: Forest green (أخضر غابة)
+   اللون: خلفية النافذة من (32,54,46) ← (21,38,32) ← (11,22,18) | كتابة القوائم والـ sidebar #9fd8b4
+   لتفعيله: امسح السطر اللي بيبدأ بـ ▼▼ والسطر اللي بينتهي بـ ▲▲ (جوه الثيم)،
+   فعّل ثيم الغامق واحد بس (لو فعّلت أكتر من واحد بيغلب الأخير).
+   اللي جوه الثيم بالترتيب (من غير تعليقات جواه عشان يتعلّق بسطرين بس):
+     1) خلفية النافذة العادية، وبعدها حالة النافذة غير النشطة (backdrop)
+     2) القوائم المنبثقة (popover): هي القوائم اللي السكريبت بياخد منها قوائم سطح المكتب
+     3) سهم القائمة (الخازوق): لونه بلون جسم القائمة عشان ما يبانش غامق ومختلف
+     4) نوافذ الحوار (window.dialog و messagedialog)
+     5) حوارات libadwaita العائمة (Properties وغيره: dialog و dialog-bin)
+     6) الكروت (card و boxed-list): نسخة أفتح من نفس التدرج
+     7) كروت الحوارات: درجة أفتح كمان من تدرج الحوار
+     8) لون كتابة القوائم والـ sidebar، ولون باهت للعناصر المعطلة
+     9) الفولدرات والملفات في Files: لون الـ hover والتحديد من لون الثيم
+   ================================================================== */
+/* ▼▼ ابدأ التعليق: امسح السطر ده لتفعيل ثيم Forest green ▼▼
+@media (prefers-color-scheme: dark) {
+  window.background:not(.ptyxis-window):not(.org-gnome-TextEditor) {
+    background-color: transparent;
+    background-image: linear-gradient(
+      135deg,
+      rgba(32, 54, 46, 0.90) 0%,
+      rgba(21, 38, 32, 0.92) 50%,
+      rgba(11, 22, 18, 0.94) 100%
+    );
+  }
+
+  window.background:backdrop:not(.ptyxis-window):not(.org-gnome-TextEditor) {
+    background-color: transparent;
+    background-image: linear-gradient(
+      135deg,
+      rgba(28, 47, 40, 0.87) 0%,
+      rgba(18, 33, 28, 0.89) 50%,
+      rgba(10, 19, 16, 0.91) 100%
+    );
+  }
+
+  window:not(.ptyxis-window):not(.org-gnome-TextEditor) popover > contents {
+    background-color: transparent;
+    background-image: linear-gradient(
+      135deg,
+      rgba(32, 54, 46, 0.97) 0%,
+      rgba(21, 38, 32, 0.97) 50%,
+      rgba(11, 22, 18, 0.98) 100%
+    );
+  }
+
+  window:not(.ptyxis-window):not(.org-gnome-TextEditor) popover > arrow {
+    background-color: rgba(28, 48, 40, 0.97);
+    background-image: none;
+  }
+
+  window.dialog,
+  window.dialog:backdrop,
+  window.messagedialog,
+  window.messagedialog:backdrop {
+    background-color: transparent;
+    background-image: linear-gradient(
+      135deg,
+      rgba(50, 84, 71, 0.97) 0%,
+      rgba(34, 61, 51, 0.97) 50%,
+      rgba(15, 31, 25, 0.97) 100%
+    );
+  }
+
+  window:not(.ptyxis-window):not(.org-gnome-TextEditor) dialog,
+  window:not(.ptyxis-window):not(.org-gnome-TextEditor) dialog.floating,
+  window:not(.ptyxis-window):not(.org-gnome-TextEditor) dialog.bottom-sheet,
+  window:not(.ptyxis-window):not(.org-gnome-TextEditor) dialog .dialog-bin {
+    background-color: transparent;
+    background-image: linear-gradient(
+      135deg,
+      rgba(50, 84, 71, 0.97) 0%,
+      rgba(34, 61, 51, 0.97) 50%,
+      rgba(15, 31, 25, 0.97) 100%
+    );
+  }
+
+  window:not(.ptyxis-window):not(.org-gnome-TextEditor) .card,
+  window:not(.ptyxis-window):not(.org-gnome-TextEditor) .boxed-list,
+  window:not(.ptyxis-window):not(.org-gnome-TextEditor) .boxed-list-separate > row {
+    background-color: transparent;
+    background-image: linear-gradient(
+      135deg,
+      rgba(54, 92, 78, 0.48) 0%,
+      rgba(39, 70, 59, 0.46) 50%,
+      rgba(23, 46, 38, 0.44) 100%
+    );
+  }
+
+  window:not(.ptyxis-window):not(.org-gnome-TextEditor) dialog .card,
+  window:not(.ptyxis-window):not(.org-gnome-TextEditor) dialog .boxed-list,
+  window:not(.ptyxis-window):not(.org-gnome-TextEditor) dialog .boxed-list-separate > row,
+  window:not(.ptyxis-window):not(.org-gnome-TextEditor).dialog .card,
+  window:not(.ptyxis-window):not(.org-gnome-TextEditor).dialog .boxed-list,
+  window:not(.ptyxis-window):not(.org-gnome-TextEditor).dialog .boxed-list-separate > row,
+  window:not(.ptyxis-window):not(.org-gnome-TextEditor).messagedialog .card,
+  window:not(.ptyxis-window):not(.org-gnome-TextEditor).messagedialog .boxed-list {
+    background-color: transparent;
+    background-image: linear-gradient(
+      135deg,
+      rgba(74, 124, 106, 0.46) 0%,
+      rgba(55, 99, 83, 0.42) 50%,
+      rgba(33, 66, 54, 0.40) 100%
+    );
+  }
+
+  window:not(.ptyxis-window):not(.org-gnome-TextEditor) popover.menu modelbutton,
+  window:not(.ptyxis-window):not(.org-gnome-TextEditor) popover.menu modelbutton label,
+  window:not(.ptyxis-window):not(.org-gnome-TextEditor) popover.menu modelbutton box,
+  window:not(.ptyxis-window):not(.org-gnome-TextEditor) popover.menu modelbutton .accelerator,
+  window:not(.ptyxis-window):not(.org-gnome-TextEditor) popover.menu modelbutton label.accelerator,
+  window:not(.ptyxis-window):not(.org-gnome-TextEditor) popover.menu modelbutton .dim-label,
+  window:not(.ptyxis-window):not(.org-gnome-TextEditor) popover.menu check,
+  window:not(.ptyxis-window):not(.org-gnome-TextEditor) popover.menu radio,
+  window:not(.ptyxis-window):not(.org-gnome-TextEditor) popover.menu arrow,
+  window:not(.ptyxis-window):not(.org-gnome-TextEditor) popover modelbutton,
+  window:not(.ptyxis-window):not(.org-gnome-TextEditor) popover modelbutton label,
+  window:not(.ptyxis-window):not(.org-gnome-TextEditor) popover listview > row,
+  window:not(.ptyxis-window):not(.org-gnome-TextEditor) popover listview > row label,
+  window:not(.ptyxis-window):not(.org-gnome-TextEditor) menuitem,
+  window:not(.ptyxis-window):not(.org-gnome-TextEditor) menuitem label,
+  window:not(.ptyxis-window):not(.org-gnome-TextEditor) .navigation-sidebar row,
+  window:not(.ptyxis-window):not(.org-gnome-TextEditor) .navigation-sidebar row label,
+  window:not(.ptyxis-window):not(.org-gnome-TextEditor) .navigation-sidebar row image {
+    color: #9fd8b4;
+  }
+
+  window:not(.ptyxis-window):not(.org-gnome-TextEditor) popover.menu modelbutton:disabled,
+  window:not(.ptyxis-window):not(.org-gnome-TextEditor) popover.menu modelbutton:disabled label,
+  window:not(.ptyxis-window):not(.org-gnome-TextEditor) popover.menu modelbutton:disabled .accelerator {
+    color: alpha(#9fd8b4, 0.4);
+  }
+
+  window:not(.ptyxis-window):not(.org-gnome-TextEditor) .nautilus-grid-view child:hover {
+    background-color: alpha(#9fd8b4, 0.12);
+  }
+
+  window:not(.ptyxis-window):not(.org-gnome-TextEditor) .nautilus-grid-view child:selected {
+    background-color: alpha(#9fd8b4, 0.22);
+  }
+}
+▲▲ نهاية ثيم Forest green: امسح السطر ده كمان ▲▲ */
+
+/* ==================================================================
+   ثيم الغامق رقم 4: Blended (أزرق لبنفسجي ثم ركن غامق)
+   اللون: خلفية النافذة من (30,42,68) ← (48,32,62) ← (22,12,28) | كتابة القوائم والـ sidebar #c3b6e0
+   لتفعيله: امسح السطر اللي بيبدأ بـ ▼▼ والسطر اللي بينتهي بـ ▲▲ (جوه الثيم)،
+   فعّل ثيم الغامق واحد بس (لو فعّلت أكتر من واحد بيغلب الأخير).
+   اللي جوه الثيم بالترتيب (من غير تعليقات جواه عشان يتعلّق بسطرين بس):
+     1) خلفية النافذة العادية، وبعدها حالة النافذة غير النشطة (backdrop)
+     2) القوائم المنبثقة (popover): هي القوائم اللي السكريبت بياخد منها قوائم سطح المكتب
+     3) سهم القائمة (الخازوق): لونه بلون جسم القائمة عشان ما يبانش غامق ومختلف
+     4) نوافذ الحوار (window.dialog و messagedialog)
+     5) حوارات libadwaita العائمة (Properties وغيره: dialog و dialog-bin)
+     6) الكروت (card و boxed-list): نسخة أفتح من نفس التدرج
+     7) كروت الحوارات: درجة أفتح كمان من تدرج الحوار
+     8) لون كتابة القوائم والـ sidebar، ولون باهت للعناصر المعطلة
+     9) الفولدرات والملفات في Files: لون الـ hover والتحديد من لون الثيم
+   ================================================================== */
+/* ▼▼ ابدأ التعليق: امسح السطر ده لتفعيل ثيم Blended ▼▼
+@media (prefers-color-scheme: dark) {
+  window.background:not(.ptyxis-window):not(.org-gnome-TextEditor) {
+    background-color: transparent;
+    background-image: linear-gradient(
+      135deg,
+      rgba(30, 42, 68, 0.90) 0%,
+      rgba(48, 32, 62, 0.91) 50%,
+      rgba(22, 12, 28, 0.94) 100%
+    );
+  }
+
+  window.background:backdrop:not(.ptyxis-window):not(.org-gnome-TextEditor) {
+    background-color: transparent;
+    background-image: linear-gradient(
+      135deg,
+      rgba(26, 37, 59, 0.87) 0%,
+      rgba(42, 28, 54, 0.88) 50%,
+      rgba(19, 10, 24, 0.91) 100%
+    );
+  }
+
+  window:not(.ptyxis-window):not(.org-gnome-TextEditor) popover > contents {
+    background-color: transparent;
+    background-image: linear-gradient(
+      135deg,
+      rgba(30, 42, 68, 0.97) 0%,
+      rgba(48, 32, 62, 0.97) 50%,
+      rgba(22, 12, 28, 0.98) 100%
+    );
+  }
+
+  window:not(.ptyxis-window):not(.org-gnome-TextEditor) popover > arrow {
+    background-color: rgba(37, 38, 66, 0.97);
+    background-image: none;
+  }
+
+  window.dialog,
+  window.dialog:backdrop,
+  window.messagedialog,
+  window.messagedialog:backdrop {
+    background-color: transparent;
+    background-image: linear-gradient(
+      135deg,
+      rgba(46, 65, 105, 0.97) 0%,
+      rgba(77, 51, 99, 0.97) 50%,
+      rgba(31, 17, 39, 0.97) 100%
+    );
+  }
+
+  window:not(.ptyxis-window):not(.org-gnome-TextEditor) dialog,
+  window:not(.ptyxis-window):not(.org-gnome-TextEditor) dialog.floating,
+  window:not(.ptyxis-window):not(.org-gnome-TextEditor) dialog.bottom-sheet,
+  window:not(.ptyxis-window):not(.org-gnome-TextEditor) dialog .dialog-bin {
+    background-color: transparent;
+    background-image: linear-gradient(
+      135deg,
+      rgba(46, 65, 105, 0.97) 0%,
+      rgba(77, 51, 99, 0.97) 50%,
+      rgba(31, 17, 39, 0.97) 100%
+    );
+  }
+
+  window:not(.ptyxis-window):not(.org-gnome-TextEditor) .card,
+  window:not(.ptyxis-window):not(.org-gnome-TextEditor) .boxed-list,
+  window:not(.ptyxis-window):not(.org-gnome-TextEditor) .boxed-list-separate > row {
+    background-color: transparent;
+    background-image: linear-gradient(
+      135deg,
+      rgba(51, 71, 116, 0.48) 0%,
+      rgba(89, 59, 115, 0.46) 50%,
+      rgba(46, 25, 59, 0.44) 100%
+    );
+  }
+
+  window:not(.ptyxis-window):not(.org-gnome-TextEditor) dialog .card,
+  window:not(.ptyxis-window):not(.org-gnome-TextEditor) dialog .boxed-list,
+  window:not(.ptyxis-window):not(.org-gnome-TextEditor) dialog .boxed-list-separate > row,
+  window:not(.ptyxis-window):not(.org-gnome-TextEditor).dialog .card,
+  window:not(.ptyxis-window):not(.org-gnome-TextEditor).dialog .boxed-list,
+  window:not(.ptyxis-window):not(.org-gnome-TextEditor).dialog .boxed-list-separate > row,
+  window:not(.ptyxis-window):not(.org-gnome-TextEditor).messagedialog .card,
+  window:not(.ptyxis-window):not(.org-gnome-TextEditor).messagedialog .boxed-list {
+    background-color: transparent;
+    background-image: linear-gradient(
+      135deg,
+      rgba(69, 97, 156, 0.46) 0%,
+      rgba(125, 83, 161, 0.42) 50%,
+      rgba(66, 36, 84, 0.40) 100%
+    );
+  }
+
+  window:not(.ptyxis-window):not(.org-gnome-TextEditor) popover.menu modelbutton,
+  window:not(.ptyxis-window):not(.org-gnome-TextEditor) popover.menu modelbutton label,
+  window:not(.ptyxis-window):not(.org-gnome-TextEditor) popover.menu modelbutton box,
+  window:not(.ptyxis-window):not(.org-gnome-TextEditor) popover.menu modelbutton .accelerator,
+  window:not(.ptyxis-window):not(.org-gnome-TextEditor) popover.menu modelbutton label.accelerator,
+  window:not(.ptyxis-window):not(.org-gnome-TextEditor) popover.menu modelbutton .dim-label,
+  window:not(.ptyxis-window):not(.org-gnome-TextEditor) popover.menu check,
+  window:not(.ptyxis-window):not(.org-gnome-TextEditor) popover.menu radio,
+  window:not(.ptyxis-window):not(.org-gnome-TextEditor) popover.menu arrow,
+  window:not(.ptyxis-window):not(.org-gnome-TextEditor) popover modelbutton,
+  window:not(.ptyxis-window):not(.org-gnome-TextEditor) popover modelbutton label,
+  window:not(.ptyxis-window):not(.org-gnome-TextEditor) popover listview > row,
+  window:not(.ptyxis-window):not(.org-gnome-TextEditor) popover listview > row label,
+  window:not(.ptyxis-window):not(.org-gnome-TextEditor) menuitem,
+  window:not(.ptyxis-window):not(.org-gnome-TextEditor) menuitem label,
+  window:not(.ptyxis-window):not(.org-gnome-TextEditor) .navigation-sidebar row,
+  window:not(.ptyxis-window):not(.org-gnome-TextEditor) .navigation-sidebar row label,
+  window:not(.ptyxis-window):not(.org-gnome-TextEditor) .navigation-sidebar row image {
+    color: #c3b6e0;
+  }
+
+  window:not(.ptyxis-window):not(.org-gnome-TextEditor) popover.menu modelbutton:disabled,
+  window:not(.ptyxis-window):not(.org-gnome-TextEditor) popover.menu modelbutton:disabled label,
+  window:not(.ptyxis-window):not(.org-gnome-TextEditor) popover.menu modelbutton:disabled .accelerator {
+    color: alpha(#c3b6e0, 0.4);
+  }
+
+  window:not(.ptyxis-window):not(.org-gnome-TextEditor) .nautilus-grid-view child:hover {
+    background-color: alpha(#c3b6e0, 0.12);
+  }
+
+  window:not(.ptyxis-window):not(.org-gnome-TextEditor) .nautilus-grid-view child:selected {
+    background-color: alpha(#c3b6e0, 0.22);
+  }
+}
+▲▲ نهاية ثيم Blended: امسح السطر ده كمان ▲▲ */
+
+/* ==================================================================
+   ثيم الغامق رقم 5: Royal violet (بنفسجي ملكي)
+   اللون: خلفية النافذة من (49,23,85) ← (39,18,68) ← (23,11,41) | كتابة القوائم والـ sidebar #e2d4ff
+   لتفعيله: امسح السطر اللي بيبدأ بـ ▼▼ والسطر اللي بينتهي بـ ▲▲ (جوه الثيم)،
+   فعّل ثيم الغامق واحد بس (لو فعّلت أكتر من واحد بيغلب الأخير).
+   اللي جوه الثيم بالترتيب (من غير تعليقات جواه عشان يتعلّق بسطرين بس):
+     1) خلفية النافذة العادية، وبعدها حالة النافذة غير النشطة (backdrop)
+     2) القوائم المنبثقة (popover): هي القوائم اللي السكريبت بياخد منها قوائم سطح المكتب
+     3) سهم القائمة (الخازوق): لونه بلون جسم القائمة عشان ما يبانش غامق ومختلف
+     4) نوافذ الحوار (window.dialog و messagedialog)
+     5) حوارات libadwaita العائمة (Properties وغيره: dialog و dialog-bin)
+     6) الكروت (card و boxed-list): نسخة أفتح من نفس التدرج
+     7) كروت الحوارات: درجة أفتح كمان من تدرج الحوار
+     8) لون كتابة القوائم والـ sidebar، ولون باهت للعناصر المعطلة
+     9) الفولدرات والملفات في Files: لون الـ hover والتحديد من لون الثيم
+   ================================================================== */
+/* ▼▼ ابدأ التعليق: امسح السطر ده لتفعيل ثيم Royal violet ▼▼
+@media (prefers-color-scheme: dark) {
+  window.background:not(.ptyxis-window):not(.org-gnome-TextEditor) {
+    background-color: transparent;
+    background-image: linear-gradient(
+      135deg,
+      rgba(49, 23, 85, 0.90) 0%,
+      rgba(39, 18, 68, 0.91) 50%,
+      rgba(23, 11, 41, 0.94) 100%
+    );
+  }
+
+  window.background:backdrop:not(.ptyxis-window):not(.org-gnome-TextEditor) {
+    background-color: transparent;
+    background-image: linear-gradient(
+      135deg,
+      rgba(42, 20, 74, 0.87) 0%,
+      rgba(34, 16, 59, 0.88) 50%,
+      rgba(20, 9, 36, 0.91) 100%
+    );
+  }
+
+  window:not(.ptyxis-window):not(.org-gnome-TextEditor) popover > contents {
+    background-color: transparent;
+    background-image: linear-gradient(
+      135deg,
+      rgba(49, 23, 85, 0.97) 0%,
+      rgba(39, 18, 68, 0.97) 50%,
+      rgba(23, 11, 41, 0.98) 100%
+    );
+  }
+
+  window:not(.ptyxis-window):not(.org-gnome-TextEditor) popover > arrow {
+    background-color: rgba(44, 20, 77, 0.97);
+    background-image: none;
+  }
+
+  window.dialog,
+  window.dialog:backdrop,
+  window.messagedialog,
+  window.messagedialog:backdrop {
+    background-color: transparent;
+    background-image: linear-gradient(
+      135deg,
+      rgba(75, 35, 132, 0.97) 0%,
+      rgba(62, 29, 109, 0.97) 50%,
+      rgba(33, 15, 58, 0.97) 100%
+    );
+  }
+
+  window:not(.ptyxis-window):not(.org-gnome-TextEditor) dialog,
+  window:not(.ptyxis-window):not(.org-gnome-TextEditor) dialog.floating,
+  window:not(.ptyxis-window):not(.org-gnome-TextEditor) dialog.bottom-sheet,
+  window:not(.ptyxis-window):not(.org-gnome-TextEditor) dialog .dialog-bin {
+    background-color: transparent;
+    background-image: linear-gradient(
+      135deg,
+      rgba(75, 35, 132, 0.97) 0%,
+      rgba(62, 29, 109, 0.97) 50%,
+      rgba(33, 15, 58, 0.97) 100%
+    );
+  }
+
+  window:not(.ptyxis-window):not(.org-gnome-TextEditor) .card,
+  window:not(.ptyxis-window):not(.org-gnome-TextEditor) .boxed-list,
+  window:not(.ptyxis-window):not(.org-gnome-TextEditor) .boxed-list-separate > row {
+    background-color: transparent;
+    background-image: linear-gradient(
+      135deg,
+      rgba(83, 39, 145, 0.48) 0%,
+      rgba(72, 34, 126, 0.46) 50%,
+      rgba(49, 23, 86, 0.44) 100%
+    );
+  }
+
+  window:not(.ptyxis-window):not(.org-gnome-TextEditor) dialog .card,
+  window:not(.ptyxis-window):not(.org-gnome-TextEditor) dialog .boxed-list,
+  window:not(.ptyxis-window):not(.org-gnome-TextEditor) dialog .boxed-list-separate > row,
+  window:not(.ptyxis-window):not(.org-gnome-TextEditor).dialog .card,
+  window:not(.ptyxis-window):not(.org-gnome-TextEditor).dialog .boxed-list,
+  window:not(.ptyxis-window):not(.org-gnome-TextEditor).dialog .boxed-list-separate > row,
+  window:not(.ptyxis-window):not(.org-gnome-TextEditor).messagedialog .card,
+  window:not(.ptyxis-window):not(.org-gnome-TextEditor).messagedialog .boxed-list {
+    background-color: transparent;
+    background-image: linear-gradient(
+      135deg,
+      rgba(112, 52, 196, 0.46) 0%,
+      rgba(101, 47, 177, 0.42) 50%,
+      rgba(70, 33, 123, 0.40) 100%
+    );
+  }
+
+  window:not(.ptyxis-window):not(.org-gnome-TextEditor) popover.menu modelbutton,
+  window:not(.ptyxis-window):not(.org-gnome-TextEditor) popover.menu modelbutton label,
+  window:not(.ptyxis-window):not(.org-gnome-TextEditor) popover.menu modelbutton box,
+  window:not(.ptyxis-window):not(.org-gnome-TextEditor) popover.menu modelbutton .accelerator,
+  window:not(.ptyxis-window):not(.org-gnome-TextEditor) popover.menu modelbutton label.accelerator,
+  window:not(.ptyxis-window):not(.org-gnome-TextEditor) popover.menu modelbutton .dim-label,
+  window:not(.ptyxis-window):not(.org-gnome-TextEditor) popover.menu check,
+  window:not(.ptyxis-window):not(.org-gnome-TextEditor) popover.menu radio,
+  window:not(.ptyxis-window):not(.org-gnome-TextEditor) popover.menu arrow,
+  window:not(.ptyxis-window):not(.org-gnome-TextEditor) popover modelbutton,
+  window:not(.ptyxis-window):not(.org-gnome-TextEditor) popover modelbutton label,
+  window:not(.ptyxis-window):not(.org-gnome-TextEditor) popover listview > row,
+  window:not(.ptyxis-window):not(.org-gnome-TextEditor) popover listview > row label,
+  window:not(.ptyxis-window):not(.org-gnome-TextEditor) menuitem,
+  window:not(.ptyxis-window):not(.org-gnome-TextEditor) menuitem label,
+  window:not(.ptyxis-window):not(.org-gnome-TextEditor) .navigation-sidebar row,
+  window:not(.ptyxis-window):not(.org-gnome-TextEditor) .navigation-sidebar row label,
+  window:not(.ptyxis-window):not(.org-gnome-TextEditor) .navigation-sidebar row image {
+    color: #e2d4ff;
+  }
+
+  window:not(.ptyxis-window):not(.org-gnome-TextEditor) popover.menu modelbutton:disabled,
+  window:not(.ptyxis-window):not(.org-gnome-TextEditor) popover.menu modelbutton:disabled label,
+  window:not(.ptyxis-window):not(.org-gnome-TextEditor) popover.menu modelbutton:disabled .accelerator {
+    color: alpha(#e2d4ff, 0.4);
+  }
+
+  window:not(.ptyxis-window):not(.org-gnome-TextEditor) .nautilus-grid-view child:hover {
+    background-color: alpha(#e2d4ff, 0.12);
+  }
+
+  window:not(.ptyxis-window):not(.org-gnome-TextEditor) .nautilus-grid-view child:selected {
+    background-color: alpha(#e2d4ff, 0.22);
+  }
+}
+▲▲ نهاية ثيم Royal violet: امسح السطر ده كمان ▲▲ */
+
+/* ------------------------------------------------------------------
+   13) ثيمات بديلة للوضع الفاتح (6 ثيمات، كلها معلّقة)
+   ------------------------------------------------------------------ */
+
+/* ==================================================================
+   ثيم الفاتح رقم 1: Sky mist (أزرق سماوي فاتح)
+   اللون: خلفية النافذة من (244,249,255) ← (222,236,252) ← (206,224,247) | كتابة القوائم والـ sidebar #2f5a8a
+   لتفعيله: امسح السطر اللي بيبدأ بـ ▼▼ والسطر اللي بينتهي بـ ▲▲ (جوه الثيم)،
+   فعّل ثيم الفاتح واحد بس (لو فعّلت أكتر من واحد بيغلب الأخير).
+   اللي جوه الثيم بالترتيب (من غير تعليقات جواه عشان يتعلّق بسطرين بس):
+     1) خلفية النافذة العادية، وبعدها حالة النافذة غير النشطة (backdrop)
+     2) القوائم المنبثقة (popover): هي القوائم اللي السكريبت بياخد منها قوائم سطح المكتب
+     3) سهم القائمة (الخازوق): لونه بلون جسم القائمة عشان ما يبانش غامق ومختلف
+     4) نوافذ الحوار (window.dialog و messagedialog)
+     5) حوارات libadwaita العائمة (Properties وغيره: dialog و dialog-bin)
+     6) الكروت (card و boxed-list): نسخة أفتح من نفس التدرج
+     7) كروت الحوارات: درجة أفتح كمان من تدرج الحوار
+     8) لون كتابة القوائم والـ sidebar، ولون باهت للعناصر المعطلة
+     9) الفولدرات والملفات في Files: لون الـ hover والتحديد من لون الثيم
+   ================================================================== */
+/* ▼▼ ابدأ التعليق: امسح السطر ده لتفعيل ثيم Sky mist ▼▼
+@media (prefers-color-scheme: light) {
+  window.background:not(.ptyxis-window):not(.org-gnome-TextEditor) {
+    background-color: transparent;
+    background-image: linear-gradient(
+      135deg,
+      rgba(244, 249, 255, 0.80) 0%,
+      rgba(222, 236, 252, 0.82) 50%,
+      rgba(206, 224, 247, 0.86) 100%
+    );
+  }
+
+  window.background:backdrop:not(.ptyxis-window):not(.org-gnome-TextEditor) {
+    background-color: transparent;
+    background-image: linear-gradient(
+      135deg,
+      rgba(240, 245, 251, 0.76) 0%,
+      rgba(218, 232, 248, 0.78) 50%,
+      rgba(202, 220, 243, 0.82) 100%
+    );
+  }
+
+  window:not(.ptyxis-window):not(.org-gnome-TextEditor) popover > contents {
+    background-color: transparent;
+    background-image: linear-gradient(
+      135deg,
+      rgba(244, 249, 255, 0.97) 0%,
+      rgba(222, 236, 252, 0.97) 50%,
+      rgba(206, 224, 247, 0.98) 100%
+    );
+  }
+
+  window:not(.ptyxis-window):not(.org-gnome-TextEditor) popover > arrow {
+    background-color: rgba(235, 244, 254, 0.97);
+    background-image: none;
+  }
+
+  window.dialog,
+  window.dialog:backdrop,
+  window.messagedialog,
+  window.messagedialog:backdrop {
+    background-color: transparent;
+    background-image: linear-gradient(
+      135deg,
+      rgba(242, 247, 252, 0.97) 0%,
+      rgba(213, 227, 242, 0.97) 50%,
+      rgba(190, 206, 227, 0.97) 100%
+    );
+  }
+
+  window:not(.ptyxis-window):not(.org-gnome-TextEditor) dialog,
+  window:not(.ptyxis-window):not(.org-gnome-TextEditor) dialog.floating,
+  window:not(.ptyxis-window):not(.org-gnome-TextEditor) dialog.bottom-sheet,
+  window:not(.ptyxis-window):not(.org-gnome-TextEditor) dialog .dialog-bin {
+    background-color: transparent;
+    background-image: linear-gradient(
+      135deg,
+      rgba(242, 247, 252, 0.97) 0%,
+      rgba(213, 227, 242, 0.97) 50%,
+      rgba(190, 206, 227, 0.97) 100%
+    );
+  }
+
+  window:not(.ptyxis-window):not(.org-gnome-TextEditor) .card,
+  window:not(.ptyxis-window):not(.org-gnome-TextEditor) .boxed-list,
+  window:not(.ptyxis-window):not(.org-gnome-TextEditor) .boxed-list-separate > row {
+    background-color: transparent;
+    background-image: linear-gradient(
+      135deg,
+      rgba(251, 253, 255, 0.66) 0%,
+      rgba(240, 246, 254, 0.68) 50%,
+      rgba(230, 240, 251, 0.70) 100%
+    );
+  }
+
+  window:not(.ptyxis-window):not(.org-gnome-TextEditor) dialog .card,
+  window:not(.ptyxis-window):not(.org-gnome-TextEditor) dialog .boxed-list,
+  window:not(.ptyxis-window):not(.org-gnome-TextEditor) dialog .boxed-list-separate > row,
+  window:not(.ptyxis-window):not(.org-gnome-TextEditor).dialog .card,
+  window:not(.ptyxis-window):not(.org-gnome-TextEditor).dialog .boxed-list,
+  window:not(.ptyxis-window):not(.org-gnome-TextEditor).dialog .boxed-list-separate > row,
+  window:not(.ptyxis-window):not(.org-gnome-TextEditor).messagedialog .card,
+  window:not(.ptyxis-window):not(.org-gnome-TextEditor).messagedialog .boxed-list {
+    background-color: transparent;
+    background-image: linear-gradient(
+      135deg,
+      rgba(248, 251, 254, 0.74) 0%,
+      rgba(234, 241, 248, 0.76) 50%,
+      rgba(222, 230, 241, 0.78) 100%
+    );
+  }
+
+  window:not(.ptyxis-window):not(.org-gnome-TextEditor) popover.menu modelbutton,
+  window:not(.ptyxis-window):not(.org-gnome-TextEditor) popover.menu modelbutton label,
+  window:not(.ptyxis-window):not(.org-gnome-TextEditor) popover.menu modelbutton box,
+  window:not(.ptyxis-window):not(.org-gnome-TextEditor) popover.menu modelbutton .accelerator,
+  window:not(.ptyxis-window):not(.org-gnome-TextEditor) popover.menu modelbutton label.accelerator,
+  window:not(.ptyxis-window):not(.org-gnome-TextEditor) popover.menu modelbutton .dim-label,
+  window:not(.ptyxis-window):not(.org-gnome-TextEditor) popover.menu check,
+  window:not(.ptyxis-window):not(.org-gnome-TextEditor) popover.menu radio,
+  window:not(.ptyxis-window):not(.org-gnome-TextEditor) popover.menu arrow,
+  window:not(.ptyxis-window):not(.org-gnome-TextEditor) popover modelbutton,
+  window:not(.ptyxis-window):not(.org-gnome-TextEditor) popover modelbutton label,
+  window:not(.ptyxis-window):not(.org-gnome-TextEditor) popover listview > row,
+  window:not(.ptyxis-window):not(.org-gnome-TextEditor) popover listview > row label,
+  window:not(.ptyxis-window):not(.org-gnome-TextEditor) menuitem,
+  window:not(.ptyxis-window):not(.org-gnome-TextEditor) menuitem label,
+  window:not(.ptyxis-window):not(.org-gnome-TextEditor) .navigation-sidebar row,
+  window:not(.ptyxis-window):not(.org-gnome-TextEditor) .navigation-sidebar row label,
+  window:not(.ptyxis-window):not(.org-gnome-TextEditor) .navigation-sidebar row image {
+    color: #2f5a8a;
+  }
+
+  window:not(.ptyxis-window):not(.org-gnome-TextEditor) popover.menu modelbutton:disabled,
+  window:not(.ptyxis-window):not(.org-gnome-TextEditor) popover.menu modelbutton:disabled label,
+  window:not(.ptyxis-window):not(.org-gnome-TextEditor) popover.menu modelbutton:disabled .accelerator {
+    color: alpha(#2f5a8a, 0.4);
+  }
+
+  window:not(.ptyxis-window):not(.org-gnome-TextEditor) .nautilus-grid-view child:hover {
+    background-color: alpha(#2f5a8a, 0.10);
+  }
+
+  window:not(.ptyxis-window):not(.org-gnome-TextEditor) .nautilus-grid-view child:selected {
+    background-color: alpha(#2f5a8a, 0.18);
+  }
+}
+▲▲ نهاية ثيم Sky mist: امسح السطر ده كمان ▲▲ */
+
+/* ==================================================================
+   ثيم الفاتح رقم 2: Mint cream (نعناع كريمي)
+   اللون: خلفية النافذة من (244,252,247) ← (222,243,232) ← (204,232,220) | كتابة القوائم والـ sidebar #2d6a4f
+   لتفعيله: امسح السطر اللي بيبدأ بـ ▼▼ والسطر اللي بينتهي بـ ▲▲ (جوه الثيم)،
+   فعّل ثيم الفاتح واحد بس (لو فعّلت أكتر من واحد بيغلب الأخير).
+   اللي جوه الثيم بالترتيب (من غير تعليقات جواه عشان يتعلّق بسطرين بس):
+     1) خلفية النافذة العادية، وبعدها حالة النافذة غير النشطة (backdrop)
+     2) القوائم المنبثقة (popover): هي القوائم اللي السكريبت بياخد منها قوائم سطح المكتب
+     3) سهم القائمة (الخازوق): لونه بلون جسم القائمة عشان ما يبانش غامق ومختلف
+     4) نوافذ الحوار (window.dialog و messagedialog)
+     5) حوارات libadwaita العائمة (Properties وغيره: dialog و dialog-bin)
+     6) الكروت (card و boxed-list): نسخة أفتح من نفس التدرج
+     7) كروت الحوارات: درجة أفتح كمان من تدرج الحوار
+     8) لون كتابة القوائم والـ sidebar، ولون باهت للعناصر المعطلة
+     9) الفولدرات والملفات في Files: لون الـ hover والتحديد من لون الثيم
+   ================================================================== */
+/* ▼▼ ابدأ التعليق: امسح السطر ده لتفعيل ثيم Mint cream ▼▼
+@media (prefers-color-scheme: light) {
+  window.background:not(.ptyxis-window):not(.org-gnome-TextEditor) {
+    background-color: transparent;
+    background-image: linear-gradient(
+      135deg,
+      rgba(244, 252, 247, 0.80) 0%,
+      rgba(222, 243, 232, 0.82) 50%,
+      rgba(204, 232, 220, 0.86) 100%
+    );
+  }
+
+  window.background:backdrop:not(.ptyxis-window):not(.org-gnome-TextEditor) {
+    background-color: transparent;
+    background-image: linear-gradient(
+      135deg,
+      rgba(240, 248, 243, 0.76) 0%,
+      rgba(218, 239, 228, 0.78) 50%,
+      rgba(200, 228, 216, 0.82) 100%
+    );
+  }
+
+  window:not(.ptyxis-window):not(.org-gnome-TextEditor) popover > contents {
+    background-color: transparent;
+    background-image: linear-gradient(
+      135deg,
+      rgba(244, 252, 247, 0.97) 0%,
+      rgba(222, 243, 232, 0.97) 50%,
+      rgba(204, 232, 220, 0.98) 100%
+    );
+  }
+
+  window:not(.ptyxis-window):not(.org-gnome-TextEditor) popover > arrow {
+    background-color: rgba(235, 248, 241, 0.97);
+    background-image: none;
+  }
+
+  window.dialog,
+  window.dialog:backdrop,
+  window.messagedialog,
+  window.messagedialog:backdrop {
+    background-color: transparent;
+    background-image: linear-gradient(
+      135deg,
+      rgba(242, 249, 245, 0.97) 0%,
+      rgba(213, 233, 223, 0.97) 50%,
+      rgba(188, 213, 202, 0.97) 100%
+    );
+  }
+
+  window:not(.ptyxis-window):not(.org-gnome-TextEditor) dialog,
+  window:not(.ptyxis-window):not(.org-gnome-TextEditor) dialog.floating,
+  window:not(.ptyxis-window):not(.org-gnome-TextEditor) dialog.bottom-sheet,
+  window:not(.ptyxis-window):not(.org-gnome-TextEditor) dialog .dialog-bin {
+    background-color: transparent;
+    background-image: linear-gradient(
+      135deg,
+      rgba(242, 249, 245, 0.97) 0%,
+      rgba(213, 233, 223, 0.97) 50%,
+      rgba(188, 213, 202, 0.97) 100%
+    );
+  }
+
+  window:not(.ptyxis-window):not(.org-gnome-TextEditor) .card,
+  window:not(.ptyxis-window):not(.org-gnome-TextEditor) .boxed-list,
+  window:not(.ptyxis-window):not(.org-gnome-TextEditor) .boxed-list-separate > row {
+    background-color: transparent;
+    background-image: linear-gradient(
+      135deg,
+      rgba(251, 254, 252, 0.66) 0%,
+      rgba(240, 250, 245, 0.68) 50%,
+      rgba(230, 244, 238, 0.70) 100%
+    );
+  }
+
+  window:not(.ptyxis-window):not(.org-gnome-TextEditor) dialog .card,
+  window:not(.ptyxis-window):not(.org-gnome-TextEditor) dialog .boxed-list,
+  window:not(.ptyxis-window):not(.org-gnome-TextEditor) dialog .boxed-list-separate > row,
+  window:not(.ptyxis-window):not(.org-gnome-TextEditor).dialog .card,
+  window:not(.ptyxis-window):not(.org-gnome-TextEditor).dialog .boxed-list,
+  window:not(.ptyxis-window):not(.org-gnome-TextEditor).dialog .boxed-list-separate > row,
+  window:not(.ptyxis-window):not(.org-gnome-TextEditor).messagedialog .card,
+  window:not(.ptyxis-window):not(.org-gnome-TextEditor).messagedialog .boxed-list {
+    background-color: transparent;
+    background-image: linear-gradient(
+      135deg,
+      rgba(248, 252, 250, 0.74) 0%,
+      rgba(234, 244, 239, 0.76) 50%,
+      rgba(222, 234, 228, 0.78) 100%
+    );
+  }
+
+  window:not(.ptyxis-window):not(.org-gnome-TextEditor) popover.menu modelbutton,
+  window:not(.ptyxis-window):not(.org-gnome-TextEditor) popover.menu modelbutton label,
+  window:not(.ptyxis-window):not(.org-gnome-TextEditor) popover.menu modelbutton box,
+  window:not(.ptyxis-window):not(.org-gnome-TextEditor) popover.menu modelbutton .accelerator,
+  window:not(.ptyxis-window):not(.org-gnome-TextEditor) popover.menu modelbutton label.accelerator,
+  window:not(.ptyxis-window):not(.org-gnome-TextEditor) popover.menu modelbutton .dim-label,
+  window:not(.ptyxis-window):not(.org-gnome-TextEditor) popover.menu check,
+  window:not(.ptyxis-window):not(.org-gnome-TextEditor) popover.menu radio,
+  window:not(.ptyxis-window):not(.org-gnome-TextEditor) popover.menu arrow,
+  window:not(.ptyxis-window):not(.org-gnome-TextEditor) popover modelbutton,
+  window:not(.ptyxis-window):not(.org-gnome-TextEditor) popover modelbutton label,
+  window:not(.ptyxis-window):not(.org-gnome-TextEditor) popover listview > row,
+  window:not(.ptyxis-window):not(.org-gnome-TextEditor) popover listview > row label,
+  window:not(.ptyxis-window):not(.org-gnome-TextEditor) menuitem,
+  window:not(.ptyxis-window):not(.org-gnome-TextEditor) menuitem label,
+  window:not(.ptyxis-window):not(.org-gnome-TextEditor) .navigation-sidebar row,
+  window:not(.ptyxis-window):not(.org-gnome-TextEditor) .navigation-sidebar row label,
+  window:not(.ptyxis-window):not(.org-gnome-TextEditor) .navigation-sidebar row image {
+    color: #2d6a4f;
+  }
+
+  window:not(.ptyxis-window):not(.org-gnome-TextEditor) popover.menu modelbutton:disabled,
+  window:not(.ptyxis-window):not(.org-gnome-TextEditor) popover.menu modelbutton:disabled label,
+  window:not(.ptyxis-window):not(.org-gnome-TextEditor) popover.menu modelbutton:disabled .accelerator {
+    color: alpha(#2d6a4f, 0.4);
+  }
+
+  window:not(.ptyxis-window):not(.org-gnome-TextEditor) .nautilus-grid-view child:hover {
+    background-color: alpha(#2d6a4f, 0.10);
+  }
+
+  window:not(.ptyxis-window):not(.org-gnome-TextEditor) .nautilus-grid-view child:selected {
+    background-color: alpha(#2d6a4f, 0.18);
+  }
+}
+▲▲ نهاية ثيم Mint cream: امسح السطر ده كمان ▲▲ */
+
+/* ==================================================================
+   ثيم الفاتح رقم 3: Lavender haze (لافندر هادي)
+   اللون: خلفية النافذة من (250,246,255) ← (236,226,252) ← (222,208,246) | كتابة القوائم والـ sidebar #5b3a8a
+   لتفعيله: امسح السطر اللي بيبدأ بـ ▼▼ والسطر اللي بينتهي بـ ▲▲ (جوه الثيم)،
+   فعّل ثيم الفاتح واحد بس (لو فعّلت أكتر من واحد بيغلب الأخير).
+   اللي جوه الثيم بالترتيب (من غير تعليقات جواه عشان يتعلّق بسطرين بس):
+     1) خلفية النافذة العادية، وبعدها حالة النافذة غير النشطة (backdrop)
+     2) القوائم المنبثقة (popover): هي القوائم اللي السكريبت بياخد منها قوائم سطح المكتب
+     3) سهم القائمة (الخازوق): لونه بلون جسم القائمة عشان ما يبانش غامق ومختلف
+     4) نوافذ الحوار (window.dialog و messagedialog)
+     5) حوارات libadwaita العائمة (Properties وغيره: dialog و dialog-bin)
+     6) الكروت (card و boxed-list): نسخة أفتح من نفس التدرج
+     7) كروت الحوارات: درجة أفتح كمان من تدرج الحوار
+     8) لون كتابة القوائم والـ sidebar، ولون باهت للعناصر المعطلة
+     9) الفولدرات والملفات في Files: لون الـ hover والتحديد من لون الثيم
+   ================================================================== */
+/* ▼▼ ابدأ التعليق: امسح السطر ده لتفعيل ثيم Lavender haze ▼▼
+@media (prefers-color-scheme: light) {
+  window.background:not(.ptyxis-window):not(.org-gnome-TextEditor) {
+    background-color: transparent;
+    background-image: linear-gradient(
+      135deg,
+      rgba(250, 246, 255, 0.80) 0%,
+      rgba(236, 226, 252, 0.82) 50%,
+      rgba(222, 208, 246, 0.86) 100%
+    );
+  }
+
+  window.background:backdrop:not(.ptyxis-window):not(.org-gnome-TextEditor) {
+    background-color: transparent;
+    background-image: linear-gradient(
+      135deg,
+      rgba(246, 242, 251, 0.76) 0%,
+      rgba(232, 222, 248, 0.78) 50%,
+      rgba(218, 204, 242, 0.82) 100%
+    );
+  }
+
+  window:not(.ptyxis-window):not(.org-gnome-TextEditor) popover > contents {
+    background-color: transparent;
+    background-image: linear-gradient(
+      135deg,
+      rgba(250, 246, 255, 0.97) 0%,
+      rgba(236, 226, 252, 0.97) 50%,
+      rgba(222, 208, 246, 0.98) 100%
+    );
+  }
+
+  window:not(.ptyxis-window):not(.org-gnome-TextEditor) popover > arrow {
+    background-color: rgba(244, 238, 254, 0.97);
+    background-image: none;
+  }
+
+  window.dialog,
+  window.dialog:backdrop,
+  window.messagedialog,
+  window.messagedialog:backdrop {
+    background-color: transparent;
+    background-image: linear-gradient(
+      135deg,
+      rgba(248, 244, 252, 0.97) 0%,
+      rgba(227, 217, 242, 0.97) 50%,
+      rgba(204, 191, 226, 0.97) 100%
+    );
+  }
+
+  window:not(.ptyxis-window):not(.org-gnome-TextEditor) dialog,
+  window:not(.ptyxis-window):not(.org-gnome-TextEditor) dialog.floating,
+  window:not(.ptyxis-window):not(.org-gnome-TextEditor) dialog.bottom-sheet,
+  window:not(.ptyxis-window):not(.org-gnome-TextEditor) dialog .dialog-bin {
+    background-color: transparent;
+    background-image: linear-gradient(
+      135deg,
+      rgba(248, 244, 252, 0.97) 0%,
+      rgba(227, 217, 242, 0.97) 50%,
+      rgba(204, 191, 226, 0.97) 100%
+    );
+  }
+
+  window:not(.ptyxis-window):not(.org-gnome-TextEditor) .card,
+  window:not(.ptyxis-window):not(.org-gnome-TextEditor) .boxed-list,
+  window:not(.ptyxis-window):not(.org-gnome-TextEditor) .boxed-list-separate > row {
+    background-color: transparent;
+    background-image: linear-gradient(
+      135deg,
+      rgba(253, 251, 255, 0.66) 0%,
+      rgba(246, 242, 254, 0.68) 50%,
+      rgba(238, 232, 250, 0.70) 100%
+    );
+  }
+
+  window:not(.ptyxis-window):not(.org-gnome-TextEditor) dialog .card,
+  window:not(.ptyxis-window):not(.org-gnome-TextEditor) dialog .boxed-list,
+  window:not(.ptyxis-window):not(.org-gnome-TextEditor) dialog .boxed-list-separate > row,
+  window:not(.ptyxis-window):not(.org-gnome-TextEditor).dialog .card,
+  window:not(.ptyxis-window):not(.org-gnome-TextEditor).dialog .boxed-list,
+  window:not(.ptyxis-window):not(.org-gnome-TextEditor).dialog .boxed-list-separate > row,
+  window:not(.ptyxis-window):not(.org-gnome-TextEditor).messagedialog .card,
+  window:not(.ptyxis-window):not(.org-gnome-TextEditor).messagedialog .boxed-list {
+    background-color: transparent;
+    background-image: linear-gradient(
+      135deg,
+      rgba(252, 250, 254, 0.74) 0%,
+      rgba(241, 236, 248, 0.76) 50%,
+      rgba(230, 223, 240, 0.78) 100%
+    );
+  }
+
+  window:not(.ptyxis-window):not(.org-gnome-TextEditor) popover.menu modelbutton,
+  window:not(.ptyxis-window):not(.org-gnome-TextEditor) popover.menu modelbutton label,
+  window:not(.ptyxis-window):not(.org-gnome-TextEditor) popover.menu modelbutton box,
+  window:not(.ptyxis-window):not(.org-gnome-TextEditor) popover.menu modelbutton .accelerator,
+  window:not(.ptyxis-window):not(.org-gnome-TextEditor) popover.menu modelbutton label.accelerator,
+  window:not(.ptyxis-window):not(.org-gnome-TextEditor) popover.menu modelbutton .dim-label,
+  window:not(.ptyxis-window):not(.org-gnome-TextEditor) popover.menu check,
+  window:not(.ptyxis-window):not(.org-gnome-TextEditor) popover.menu radio,
+  window:not(.ptyxis-window):not(.org-gnome-TextEditor) popover.menu arrow,
+  window:not(.ptyxis-window):not(.org-gnome-TextEditor) popover modelbutton,
+  window:not(.ptyxis-window):not(.org-gnome-TextEditor) popover modelbutton label,
+  window:not(.ptyxis-window):not(.org-gnome-TextEditor) popover listview > row,
+  window:not(.ptyxis-window):not(.org-gnome-TextEditor) popover listview > row label,
+  window:not(.ptyxis-window):not(.org-gnome-TextEditor) menuitem,
+  window:not(.ptyxis-window):not(.org-gnome-TextEditor) menuitem label,
+  window:not(.ptyxis-window):not(.org-gnome-TextEditor) .navigation-sidebar row,
+  window:not(.ptyxis-window):not(.org-gnome-TextEditor) .navigation-sidebar row label,
+  window:not(.ptyxis-window):not(.org-gnome-TextEditor) .navigation-sidebar row image {
+    color: #5b3a8a;
+  }
+
+  window:not(.ptyxis-window):not(.org-gnome-TextEditor) popover.menu modelbutton:disabled,
+  window:not(.ptyxis-window):not(.org-gnome-TextEditor) popover.menu modelbutton:disabled label,
+  window:not(.ptyxis-window):not(.org-gnome-TextEditor) popover.menu modelbutton:disabled .accelerator {
+    color: alpha(#5b3a8a, 0.4);
+  }
+
+  window:not(.ptyxis-window):not(.org-gnome-TextEditor) .nautilus-grid-view child:hover {
+    background-color: alpha(#5b3a8a, 0.10);
+  }
+
+  window:not(.ptyxis-window):not(.org-gnome-TextEditor) .nautilus-grid-view child:selected {
+    background-color: alpha(#5b3a8a, 0.18);
+  }
+}
+▲▲ نهاية ثيم Lavender haze: امسح السطر ده كمان ▲▲ */
+
+/* ==================================================================
+   ثيم الفاتح رقم 4: Peach glow (خوخي دافي)
+   اللون: خلفية النافذة من (255,248,244) ← (252,234,222) ← (247,222,206) | كتابة القوائم والـ sidebar #733f21
+   لتفعيله: امسح السطر اللي بيبدأ بـ ▼▼ والسطر اللي بينتهي بـ ▲▲ (جوه الثيم)،
+   فعّل ثيم الفاتح واحد بس (لو فعّلت أكتر من واحد بيغلب الأخير).
+   اللي جوه الثيم بالترتيب (من غير تعليقات جواه عشان يتعلّق بسطرين بس):
+     1) خلفية النافذة العادية، وبعدها حالة النافذة غير النشطة (backdrop)
+     2) القوائم المنبثقة (popover): هي القوائم اللي السكريبت بياخد منها قوائم سطح المكتب
+     3) سهم القائمة (الخازوق): لونه بلون جسم القائمة عشان ما يبانش غامق ومختلف
+     4) نوافذ الحوار (window.dialog و messagedialog)
+     5) حوارات libadwaita العائمة (Properties وغيره: dialog و dialog-bin)
+     6) الكروت (card و boxed-list): نسخة أفتح من نفس التدرج
+     7) كروت الحوارات: درجة أفتح كمان من تدرج الحوار
+     8) لون كتابة القوائم والـ sidebar، ولون باهت للعناصر المعطلة
+     9) الفولدرات والملفات في Files: لون الـ hover والتحديد من لون الثيم
+   ================================================================== */
+/* ▼▼ ابدأ التعليق: امسح السطر ده لتفعيل ثيم Peach glow ▼▼
+@media (prefers-color-scheme: light) {
+  window.background:not(.ptyxis-window):not(.org-gnome-TextEditor) {
+    background-color: transparent;
+    background-image: linear-gradient(
+      135deg,
+      rgba(255, 248, 244, 0.80) 0%,
+      rgba(252, 234, 222, 0.82) 50%,
+      rgba(247, 222, 206, 0.86) 100%
+    );
+  }
+
+  window.background:backdrop:not(.ptyxis-window):not(.org-gnome-TextEditor) {
+    background-color: transparent;
+    background-image: linear-gradient(
+      135deg,
+      rgba(251, 244, 240, 0.76) 0%,
+      rgba(248, 230, 218, 0.78) 50%,
+      rgba(243, 218, 202, 0.82) 100%
+    );
+  }
+
+  window:not(.ptyxis-window):not(.org-gnome-TextEditor) popover > contents {
+    background-color: transparent;
+    background-image: linear-gradient(
+      135deg,
+      rgba(255, 248, 244, 0.97) 0%,
+      rgba(252, 234, 222, 0.97) 50%,
+      rgba(247, 222, 206, 0.98) 100%
+    );
+  }
+
+  window:not(.ptyxis-window):not(.org-gnome-TextEditor) popover > arrow {
+    background-color: rgba(254, 243, 235, 0.97);
+    background-image: none;
+  }
+
+  window.dialog,
+  window.dialog:backdrop,
+  window.messagedialog,
+  window.messagedialog:backdrop {
+    background-color: transparent;
+    background-image: linear-gradient(
+      135deg,
+      rgba(252, 246, 242, 0.97) 0%,
+      rgba(242, 225, 213, 0.97) 50%,
+      rgba(227, 205, 190, 0.97) 100%
+    );
+  }
+
+  window:not(.ptyxis-window):not(.org-gnome-TextEditor) dialog,
+  window:not(.ptyxis-window):not(.org-gnome-TextEditor) dialog.floating,
+  window:not(.ptyxis-window):not(.org-gnome-TextEditor) dialog.bottom-sheet,
+  window:not(.ptyxis-window):not(.org-gnome-TextEditor) dialog .dialog-bin {
+    background-color: transparent;
+    background-image: linear-gradient(
+      135deg,
+      rgba(252, 246, 242, 0.97) 0%,
+      rgba(242, 225, 213, 0.97) 50%,
+      rgba(227, 205, 190, 0.97) 100%
+    );
+  }
+
+  window:not(.ptyxis-window):not(.org-gnome-TextEditor) .card,
+  window:not(.ptyxis-window):not(.org-gnome-TextEditor) .boxed-list,
+  window:not(.ptyxis-window):not(.org-gnome-TextEditor) .boxed-list-separate > row {
+    background-color: transparent;
+    background-image: linear-gradient(
+      135deg,
+      rgba(255, 253, 251, 0.66) 0%,
+      rgba(254, 246, 240, 0.68) 50%,
+      rgba(251, 238, 230, 0.70) 100%
+    );
+  }
+
+  window:not(.ptyxis-window):not(.org-gnome-TextEditor) dialog .card,
+  window:not(.ptyxis-window):not(.org-gnome-TextEditor) dialog .boxed-list,
+  window:not(.ptyxis-window):not(.org-gnome-TextEditor) dialog .boxed-list-separate > row,
+  window:not(.ptyxis-window):not(.org-gnome-TextEditor).dialog .card,
+  window:not(.ptyxis-window):not(.org-gnome-TextEditor).dialog .boxed-list,
+  window:not(.ptyxis-window):not(.org-gnome-TextEditor).dialog .boxed-list-separate > row,
+  window:not(.ptyxis-window):not(.org-gnome-TextEditor).messagedialog .card,
+  window:not(.ptyxis-window):not(.org-gnome-TextEditor).messagedialog .boxed-list {
+    background-color: transparent;
+    background-image: linear-gradient(
+      135deg,
+      rgba(254, 250, 248, 0.74) 0%,
+      rgba(248, 240, 234, 0.76) 50%,
+      rgba(241, 230, 222, 0.78) 100%
+    );
+  }
+
+  window:not(.ptyxis-window):not(.org-gnome-TextEditor) popover.menu modelbutton,
+  window:not(.ptyxis-window):not(.org-gnome-TextEditor) popover.menu modelbutton label,
+  window:not(.ptyxis-window):not(.org-gnome-TextEditor) popover.menu modelbutton box,
+  window:not(.ptyxis-window):not(.org-gnome-TextEditor) popover.menu modelbutton .accelerator,
+  window:not(.ptyxis-window):not(.org-gnome-TextEditor) popover.menu modelbutton label.accelerator,
+  window:not(.ptyxis-window):not(.org-gnome-TextEditor) popover.menu modelbutton .dim-label,
+  window:not(.ptyxis-window):not(.org-gnome-TextEditor) popover.menu check,
+  window:not(.ptyxis-window):not(.org-gnome-TextEditor) popover.menu radio,
+  window:not(.ptyxis-window):not(.org-gnome-TextEditor) popover.menu arrow,
+  window:not(.ptyxis-window):not(.org-gnome-TextEditor) popover modelbutton,
+  window:not(.ptyxis-window):not(.org-gnome-TextEditor) popover modelbutton label,
+  window:not(.ptyxis-window):not(.org-gnome-TextEditor) popover listview > row,
+  window:not(.ptyxis-window):not(.org-gnome-TextEditor) popover listview > row label,
+  window:not(.ptyxis-window):not(.org-gnome-TextEditor) menuitem,
+  window:not(.ptyxis-window):not(.org-gnome-TextEditor) menuitem label,
+  window:not(.ptyxis-window):not(.org-gnome-TextEditor) .navigation-sidebar row,
+  window:not(.ptyxis-window):not(.org-gnome-TextEditor) .navigation-sidebar row label,
+  window:not(.ptyxis-window):not(.org-gnome-TextEditor) .navigation-sidebar row image {
+    color: #733f21;
+  }
+
+  window:not(.ptyxis-window):not(.org-gnome-TextEditor) popover.menu modelbutton:disabled,
+  window:not(.ptyxis-window):not(.org-gnome-TextEditor) popover.menu modelbutton:disabled label,
+  window:not(.ptyxis-window):not(.org-gnome-TextEditor) popover.menu modelbutton:disabled .accelerator {
+    color: alpha(#733f21, 0.4);
+  }
+
+  window:not(.ptyxis-window):not(.org-gnome-TextEditor) .nautilus-grid-view child:hover {
+    background-color: alpha(#733f21, 0.10);
+  }
+
+  window:not(.ptyxis-window):not(.org-gnome-TextEditor) .nautilus-grid-view child:selected {
+    background-color: alpha(#733f21, 0.18);
+  }
+}
+▲▲ نهاية ثيم Peach glow: امسح السطر ده كمان ▲▲ */
+
+/* ==================================================================
+   ثيم الفاتح رقم 5: Pistachio (فستقي)
+   اللون: خلفية النافذة من (247,252,236) ← (232,243,208) ← (218,234,186) | كتابة القوائم والـ sidebar #4a6a1f
+   لتفعيله: امسح السطر اللي بيبدأ بـ ▼▼ والسطر اللي بينتهي بـ ▲▲ (جوه الثيم)،
+   فعّل ثيم الفاتح واحد بس (لو فعّلت أكتر من واحد بيغلب الأخير).
+   اللي جوه الثيم بالترتيب (من غير تعليقات جواه عشان يتعلّق بسطرين بس):
+     1) خلفية النافذة العادية، وبعدها حالة النافذة غير النشطة (backdrop)
+     2) القوائم المنبثقة (popover): هي القوائم اللي السكريبت بياخد منها قوائم سطح المكتب
+     3) سهم القائمة (الخازوق): لونه بلون جسم القائمة عشان ما يبانش غامق ومختلف
+     4) نوافذ الحوار (window.dialog و messagedialog)
+     5) حوارات libadwaita العائمة (Properties وغيره: dialog و dialog-bin)
+     6) الكروت (card و boxed-list): نسخة أفتح من نفس التدرج
+     7) كروت الحوارات: درجة أفتح كمان من تدرج الحوار
+     8) لون كتابة القوائم والـ sidebar، ولون باهت للعناصر المعطلة
+     9) الفولدرات والملفات في Files: لون الـ hover والتحديد من لون الثيم
+   ================================================================== */
+/* ▼▼ ابدأ التعليق: امسح السطر ده لتفعيل ثيم Pistachio ▼▼
+@media (prefers-color-scheme: light) {
+  window.background:not(.ptyxis-window):not(.org-gnome-TextEditor) {
+    background-color: transparent;
+    background-image: linear-gradient(
+      135deg,
+      rgba(247, 252, 236, 0.80) 0%,
+      rgba(230, 242, 207, 0.82) 50%,
+      rgba(218, 234, 186, 0.86) 100%
+    );
+  }
+
+  window.background:backdrop:not(.ptyxis-window):not(.org-gnome-TextEditor) {
+    background-color: transparent;
+    background-image: linear-gradient(
+      135deg,
+      rgba(244, 250, 231, 0.76) 0%,
+      rgba(227, 240, 202, 0.78) 50%,
+      rgba(215, 232, 181, 0.82) 100%
+    );
+  }
+
+  window:not(.ptyxis-window):not(.org-gnome-TextEditor) popover > contents {
+    background-color: transparent;
+    background-image: linear-gradient(
+      135deg,
+      rgba(247, 252, 236, 0.97) 0%,
+      rgba(230, 242, 207, 0.97) 50%,
+      rgba(218, 234, 186, 0.98) 100%
+    );
+  }
+
+  window:not(.ptyxis-window):not(.org-gnome-TextEditor) popover > arrow {
+    background-color: rgba(240, 248, 224, 0.97);
+    background-image: none;
+  }
+
+  window.dialog,
+  window.dialog:backdrop,
+  window.messagedialog,
+  window.messagedialog:backdrop {
+    background-color: transparent;
+    background-image: linear-gradient(
+      135deg,
+      rgba(245, 251, 233, 0.97) 0%,
+      rgba(223, 237, 195, 0.97) 50%,
+      rgba(206, 226, 165, 0.97) 100%
+    );
+  }
+
+  window:not(.ptyxis-window):not(.org-gnome-TextEditor) dialog,
+  window:not(.ptyxis-window):not(.org-gnome-TextEditor) dialog.floating,
+  window:not(.ptyxis-window):not(.org-gnome-TextEditor) dialog.bottom-sheet,
+  window:not(.ptyxis-window):not(.org-gnome-TextEditor) dialog .dialog-bin {
+    background-color: transparent;
+    background-image: linear-gradient(
+      135deg,
+      rgba(245, 251, 233, 0.97) 0%,
+      rgba(223, 237, 195, 0.97) 50%,
+      rgba(206, 226, 165, 0.97) 100%
+    );
+  }
+
+  window:not(.ptyxis-window):not(.org-gnome-TextEditor) .card,
+  window:not(.ptyxis-window):not(.org-gnome-TextEditor) .boxed-list,
+  window:not(.ptyxis-window):not(.org-gnome-TextEditor) .boxed-list-separate > row {
+    background-color: transparent;
+    background-image: linear-gradient(
+      135deg,
+      rgba(252, 255, 245, 0.66) 0%,
+      rgba(244, 250, 231, 0.68) 50%,
+      rgba(236, 245, 218, 0.70) 100%
+    );
+  }
+
+  window:not(.ptyxis-window):not(.org-gnome-TextEditor) dialog .card,
+  window:not(.ptyxis-window):not(.org-gnome-TextEditor) dialog .boxed-list,
+  window:not(.ptyxis-window):not(.org-gnome-TextEditor) dialog .boxed-list-separate > row,
+  window:not(.ptyxis-window):not(.org-gnome-TextEditor).dialog .card,
+  window:not(.ptyxis-window):not(.org-gnome-TextEditor).dialog .boxed-list,
+  window:not(.ptyxis-window):not(.org-gnome-TextEditor).dialog .boxed-list-separate > row,
+  window:not(.ptyxis-window):not(.org-gnome-TextEditor).messagedialog .card,
+  window:not(.ptyxis-window):not(.org-gnome-TextEditor).messagedialog .boxed-list {
+    background-color: transparent;
+    background-image: linear-gradient(
+      135deg,
+      rgba(250, 254, 241, 0.74) 0%,
+      rgba(239, 247, 223, 0.76) 50%,
+      rgba(230, 242, 207, 0.78) 100%
+    );
+  }
+
+  window:not(.ptyxis-window):not(.org-gnome-TextEditor) popover.menu modelbutton,
+  window:not(.ptyxis-window):not(.org-gnome-TextEditor) popover.menu modelbutton label,
+  window:not(.ptyxis-window):not(.org-gnome-TextEditor) popover.menu modelbutton box,
+  window:not(.ptyxis-window):not(.org-gnome-TextEditor) popover.menu modelbutton .accelerator,
+  window:not(.ptyxis-window):not(.org-gnome-TextEditor) popover.menu modelbutton label.accelerator,
+  window:not(.ptyxis-window):not(.org-gnome-TextEditor) popover.menu modelbutton .dim-label,
+  window:not(.ptyxis-window):not(.org-gnome-TextEditor) popover.menu check,
+  window:not(.ptyxis-window):not(.org-gnome-TextEditor) popover.menu radio,
+  window:not(.ptyxis-window):not(.org-gnome-TextEditor) popover.menu arrow,
+  window:not(.ptyxis-window):not(.org-gnome-TextEditor) popover modelbutton,
+  window:not(.ptyxis-window):not(.org-gnome-TextEditor) popover modelbutton label,
+  window:not(.ptyxis-window):not(.org-gnome-TextEditor) popover listview > row,
+  window:not(.ptyxis-window):not(.org-gnome-TextEditor) popover listview > row label,
+  window:not(.ptyxis-window):not(.org-gnome-TextEditor) menuitem,
+  window:not(.ptyxis-window):not(.org-gnome-TextEditor) menuitem label,
+  window:not(.ptyxis-window):not(.org-gnome-TextEditor) .navigation-sidebar row,
+  window:not(.ptyxis-window):not(.org-gnome-TextEditor) .navigation-sidebar row label,
+  window:not(.ptyxis-window):not(.org-gnome-TextEditor) .navigation-sidebar row image {
+    color: #4a6a1f;
+  }
+
+  window:not(.ptyxis-window):not(.org-gnome-TextEditor) popover.menu modelbutton:disabled,
+  window:not(.ptyxis-window):not(.org-gnome-TextEditor) popover.menu modelbutton:disabled label,
+  window:not(.ptyxis-window):not(.org-gnome-TextEditor) popover.menu modelbutton:disabled .accelerator {
+    color: alpha(#4a6a1f, 0.4);
+  }
+
+  window:not(.ptyxis-window):not(.org-gnome-TextEditor) .nautilus-grid-view child:hover {
+    background-color: alpha(#4a6a1f, 0.10);
+  }
+
+  window:not(.ptyxis-window):not(.org-gnome-TextEditor) .nautilus-grid-view child:selected {
+    background-color: alpha(#4a6a1f, 0.18);
+  }
+}
+▲▲ نهاية ثيم Pistachio: امسح السطر ده كمان ▲▲ */
+
+/* ==================================================================
+   ثيم الفاتح رقم 6: Silver cloud (رمادي فضي)
+   اللون: خلفية النافذة من (249,249,250) ← (235,236,239) ← (224,226,229) | كتابة القوائم والـ sidebar #393f4c
+   لتفعيله: امسح السطر اللي بيبدأ بـ ▼▼ والسطر اللي بينتهي بـ ▲▲ (جوه الثيم)،
+   فعّل ثيم الفاتح واحد بس (لو فعّلت أكتر من واحد بيغلب الأخير).
+   اللي جوه الثيم بالترتيب (من غير تعليقات جواه عشان يتعلّق بسطرين بس):
+     1) خلفية النافذة العادية، وبعدها حالة النافذة غير النشطة (backdrop)
+     2) القوائم المنبثقة (popover): هي القوائم اللي السكريبت بياخد منها قوائم سطح المكتب
+     3) سهم القائمة (الخازوق): لونه بلون جسم القائمة عشان ما يبانش غامق ومختلف
+     4) نوافذ الحوار (window.dialog و messagedialog)
+     5) حوارات libadwaita العائمة (Properties وغيره: dialog و dialog-bin)
+     6) الكروت (card و boxed-list): نسخة أفتح من نفس التدرج
+     7) كروت الحوارات: درجة أفتح كمان من تدرج الحوار
+     8) لون كتابة القوائم والـ sidebar، ولون باهت للعناصر المعطلة
+     9) الفولدرات والملفات في Files: لون الـ hover والتحديد من لون الثيم
+   ================================================================== */
+/* ▼▼ ابدأ التعليق: امسح السطر ده لتفعيل ثيم Silver cloud ▼▼
+@media (prefers-color-scheme: light) {
+  window.background:not(.ptyxis-window):not(.org-gnome-TextEditor) {
+    background-color: transparent;
+    background-image: linear-gradient(
+      135deg,
+      rgba(249, 249, 250, 0.80) 0%,
+      rgba(235, 236, 239, 0.82) 50%,
+      rgba(224, 226, 229, 0.86) 100%
+    );
+  }
+
+  window.background:backdrop:not(.ptyxis-window):not(.org-gnome-TextEditor) {
+    background-color: transparent;
+    background-image: linear-gradient(
+      135deg,
+      rgba(245, 245, 246, 0.76) 0%,
+      rgba(232, 232, 234, 0.78) 50%,
+      rgba(220, 222, 225, 0.82) 100%
+    );
+  }
+
+  window:not(.ptyxis-window):not(.org-gnome-TextEditor) popover > contents {
+    background-color: transparent;
+    background-image: linear-gradient(
+      135deg,
+      rgba(249, 249, 250, 0.97) 0%,
+      rgba(235, 236, 239, 0.97) 50%,
+      rgba(224, 226, 229, 0.98) 100%
+    );
+  }
+
+  window:not(.ptyxis-window):not(.org-gnome-TextEditor) popover > arrow {
+    background-color: rgba(244, 244, 245, 0.97);
+    background-image: none;
+  }
+
+  window.dialog,
+  window.dialog:backdrop,
+  window.messagedialog,
+  window.messagedialog:backdrop {
+    background-color: transparent;
+    background-image: linear-gradient(
+      135deg,
+      rgba(246, 247, 248, 0.97) 0%,
+      rgba(226, 227, 229, 0.97) 50%,
+      rgba(207, 208, 210, 0.97) 100%
+    );
+  }
+
+  window:not(.ptyxis-window):not(.org-gnome-TextEditor) dialog,
+  window:not(.ptyxis-window):not(.org-gnome-TextEditor) dialog.floating,
+  window:not(.ptyxis-window):not(.org-gnome-TextEditor) dialog.bottom-sheet,
+  window:not(.ptyxis-window):not(.org-gnome-TextEditor) dialog .dialog-bin {
+    background-color: transparent;
+    background-image: linear-gradient(
+      135deg,
+      rgba(246, 247, 248, 0.97) 0%,
+      rgba(226, 227, 229, 0.97) 50%,
+      rgba(207, 208, 210, 0.97) 100%
+    );
+  }
+
+  window:not(.ptyxis-window):not(.org-gnome-TextEditor) .card,
+  window:not(.ptyxis-window):not(.org-gnome-TextEditor) .boxed-list,
+  window:not(.ptyxis-window):not(.org-gnome-TextEditor) .boxed-list-separate > row {
+    background-color: transparent;
+    background-image: linear-gradient(
+      135deg,
+      rgba(253, 253, 253, 0.66) 0%,
+      rgba(246, 247, 248, 0.68) 50%,
+      rgba(239, 240, 242, 0.70) 100%
+    );
+  }
+
+  window:not(.ptyxis-window):not(.org-gnome-TextEditor) dialog .card,
+  window:not(.ptyxis-window):not(.org-gnome-TextEditor) dialog .boxed-list,
+  window:not(.ptyxis-window):not(.org-gnome-TextEditor) dialog .boxed-list-separate > row,
+  window:not(.ptyxis-window):not(.org-gnome-TextEditor).dialog .card,
+  window:not(.ptyxis-window):not(.org-gnome-TextEditor).dialog .boxed-list,
+  window:not(.ptyxis-window):not(.org-gnome-TextEditor).dialog .boxed-list-separate > row,
+  window:not(.ptyxis-window):not(.org-gnome-TextEditor).messagedialog .card,
+  window:not(.ptyxis-window):not(.org-gnome-TextEditor).messagedialog .boxed-list {
+    background-color: transparent;
+    background-image: linear-gradient(
+      135deg,
+      rgba(251, 251, 251, 0.74) 0%,
+      rgba(240, 241, 242, 0.76) 50%,
+      rgba(231, 231, 232, 0.78) 100%
+    );
+  }
+
+  window:not(.ptyxis-window):not(.org-gnome-TextEditor) popover.menu modelbutton,
+  window:not(.ptyxis-window):not(.org-gnome-TextEditor) popover.menu modelbutton label,
+  window:not(.ptyxis-window):not(.org-gnome-TextEditor) popover.menu modelbutton box,
+  window:not(.ptyxis-window):not(.org-gnome-TextEditor) popover.menu modelbutton .accelerator,
+  window:not(.ptyxis-window):not(.org-gnome-TextEditor) popover.menu modelbutton label.accelerator,
+  window:not(.ptyxis-window):not(.org-gnome-TextEditor) popover.menu modelbutton .dim-label,
+  window:not(.ptyxis-window):not(.org-gnome-TextEditor) popover.menu check,
+  window:not(.ptyxis-window):not(.org-gnome-TextEditor) popover.menu radio,
+  window:not(.ptyxis-window):not(.org-gnome-TextEditor) popover.menu arrow,
+  window:not(.ptyxis-window):not(.org-gnome-TextEditor) popover modelbutton,
+  window:not(.ptyxis-window):not(.org-gnome-TextEditor) popover modelbutton label,
+  window:not(.ptyxis-window):not(.org-gnome-TextEditor) popover listview > row,
+  window:not(.ptyxis-window):not(.org-gnome-TextEditor) popover listview > row label,
+  window:not(.ptyxis-window):not(.org-gnome-TextEditor) menuitem,
+  window:not(.ptyxis-window):not(.org-gnome-TextEditor) menuitem label,
+  window:not(.ptyxis-window):not(.org-gnome-TextEditor) .navigation-sidebar row,
+  window:not(.ptyxis-window):not(.org-gnome-TextEditor) .navigation-sidebar row label,
+  window:not(.ptyxis-window):not(.org-gnome-TextEditor) .navigation-sidebar row image {
+    color: #393f4c;
+  }
+
+  window:not(.ptyxis-window):not(.org-gnome-TextEditor) popover.menu modelbutton:disabled,
+  window:not(.ptyxis-window):not(.org-gnome-TextEditor) popover.menu modelbutton:disabled label,
+  window:not(.ptyxis-window):not(.org-gnome-TextEditor) popover.menu modelbutton:disabled .accelerator {
+    color: alpha(#393f4c, 0.4);
+  }
+
+  window:not(.ptyxis-window):not(.org-gnome-TextEditor) .nautilus-grid-view child:hover {
+    background-color: alpha(#393f4c, 0.10);
+  }
+
+  window:not(.ptyxis-window):not(.org-gnome-TextEditor) .nautilus-grid-view child:selected {
+    background-color: alpha(#393f4c, 0.18);
+  }
+}
+▲▲ نهاية ثيم Silver cloud: امسح السطر ده كمان ▲▲ */

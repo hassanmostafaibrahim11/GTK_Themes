@@ -1,0 +1,8 @@
+{
+  "uuid": "gtk4-theme-switcher@user.local",
+  "name": "hassanoof themes",
+  "description": "Switch between beautiful and dark themes easily",
+  "shell-version": ["50"],
+  "version": 1,
+  "url":"https://github.com/hassanmostafaibrahim11/GTK_Themes.git"
+}
