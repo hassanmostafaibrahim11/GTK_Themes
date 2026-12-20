@@ -1,0 +1,95 @@
+/* ===== Window buttons for GTK3 apps (LibreOffice, GIMP, snaps...): same style as the GTK4 ones =====
+   Put this at the END of ~/.config/gtk-3.0/gtk.css. Icons come from ~/.config/gtk-4.0/windows-assets. */
+window headerbar button.titlebutton.close,
+window headerbar button.titlebutton.minimize,
+window headerbar button.titlebutton.maximize {
+  min-width: 16px;
+  min-height: 16px;
+  padding: 0;
+  margin: 9px 4px;
+  border-radius: 9999px;
+  border: none;
+  box-shadow: none;
+  background-image: none;
+  background-position: center;
+  background-repeat: no-repeat;
+  background-size: 16px 16px;
+  color: transparent;
+  -gtk-icon-shadow: none;
+}
+
+/* Hide the default symbolic icon, the theme image replaces it */
+window headerbar button.titlebutton.close image,
+window headerbar button.titlebutton.minimize image,
+window headerbar button.titlebutton.maximize image {
+  min-width: 0;
+  min-height: 0;
+  padding: 0;
+  margin: 0;
+  color: transparent;
+}
+
+window headerbar button.titlebutton.close    { background-color: #ff5f57; }
+window headerbar button.titlebutton.minimize { background-color: #febc2e; }
+window headerbar button.titlebutton.maximize { background-color: #28c840; }
+
+/* Inactive window: grey buttons */
+window:backdrop headerbar button.titlebutton.close,
+window:backdrop headerbar button.titlebutton.minimize,
+window:backdrop headerbar button.titlebutton.maximize {
+  background-color: #5a5a5a;
+}
+
+/* Theme icons: hover, pressed, and hover on an inactive window */
+
+window headerbar button.titlebutton.close:hover {
+  background-color: transparent;
+  background-image: -gtk-scaled(url("../gtk-4.0/windows-assets/titlebutton-close-hover-dark.png"), url("../gtk-4.0/windows-assets/titlebutton-close-hover-dark@2.png"));
+}
+
+window headerbar button.titlebutton.close:active {
+  background-color: transparent;
+  background-image: -gtk-scaled(url("../gtk-4.0/windows-assets/titlebutton-close-active-dark.png"), url("../gtk-4.0/windows-assets/titlebutton-close-active-dark@2.png"));
+}
+
+window headerbar button.titlebutton.minimize:hover {
+  background-color: transparent;
+  background-image: -gtk-scaled(url("../gtk-4.0/windows-assets/titlebutton-minimize-hover-dark.png"), url("../gtk-4.0/windows-assets/titlebutton-minimize-hover-dark@2.png"));
+}
+
+window headerbar button.titlebutton.minimize:active {
+  background-color: transparent;
+  background-image: -gtk-scaled(url("../gtk-4.0/windows-assets/titlebutton-minimize-active-dark.png"), url("../gtk-4.0/windows-assets/titlebutton-minimize-active-dark@2.png"));
+}
+
+window headerbar button.titlebutton.maximize:hover {
+  background-color: transparent;
+  background-image: -gtk-scaled(url("../gtk-4.0/windows-assets/titlebutton-maximize-hover-dark.png"), url("../gtk-4.0/windows-assets/titlebutton-maximize-hover-dark@2.png"));
+}
+
+window headerbar button.titlebutton.maximize:active {
+  background-color: transparent;
+  background-image: -gtk-scaled(url("../gtk-4.0/windows-assets/titlebutton-maximize-active-dark.png"), url("../gtk-4.0/windows-assets/titlebutton-maximize-active-dark@2.png"));
+}
+
+window:backdrop headerbar button.titlebutton.close:hover {
+  background-color: transparent;
+  background-image: -gtk-scaled(url("../gtk-4.0/windows-assets/titlebutton-close-backdrop-hover-dark.png"), url("../gtk-4.0/windows-assets/titlebutton-close-backdrop-hover-dark@2.png"));
+}
+
+window:backdrop headerbar button.titlebutton.minimize:hover {
+  background-color: transparent;
+  background-image: -gtk-scaled(url("../gtk-4.0/windows-assets/titlebutton-minimize-backdrop-hover-dark.png"), url("../gtk-4.0/windows-assets/titlebutton-minimize-backdrop-hover-dark@2.png"));
+}
+
+window:backdrop headerbar button.titlebutton.maximize:hover {
+  background-color: transparent;
+  background-image: -gtk-scaled(url("../gtk-4.0/windows-assets/titlebutton-maximize-backdrop-hover-dark.png"), url("../gtk-4.0/windows-assets/titlebutton-maximize-backdrop-hover-dark@2.png"));
+}
+
+/* Maximized / fullscreen: the middle button shows the restore icon */
+
+window.maximized headerbar button.titlebutton.maximize:hover,
+window.fullscreen headerbar button.titlebutton.maximize:hover {
+  background-image: -gtk-scaled(url("../gtk-4.0/windows-assets/titlebutton-restore-hover-dark.png"), url("../gtk-4.0/windows-assets/titlebutton-restore-hover-dark@2.png"));
+}

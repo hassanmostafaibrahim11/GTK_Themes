@@ -1,0 +1,31 @@
+
+/* --- small window buttons for GTK3 apps (same size as Firefox / GTK4) --- */
+window headerbar button.titlebutton.close,
+window headerbar button.titlebutton.minimize,
+window headerbar button.titlebutton.maximize {
+  min-width: 16px !important;
+  min-height: 16px !important;
+  padding: 0 !important;
+  margin: 9px 4px !important;
+  border-radius: 9999px !important;
+  border: none !important;
+  box-shadow: none !important;
+  background-image: none !important;
+  color: transparent !important;
+  -gtk-icon-shadow: none !important;
+}
+window headerbar button.titlebutton.close image,
+window headerbar button.titlebutton.minimize image,
+window headerbar button.titlebutton.maximize image {
+  min-width: 0 !important;
+  min-height: 0 !important;
+  padding: 0 !important;
+  margin: 0 !important;
+  color: transparent !important;
+  -gtk-icon-shadow: none !important;
+}
+window headerbar button.titlebutton.close:hover image,
+window headerbar button.titlebutton.minimize:hover image,
+window headerbar button.titlebutton.maximize:hover image {
+  color: rgba(0, 0, 0, 0.65) !important;
+}
