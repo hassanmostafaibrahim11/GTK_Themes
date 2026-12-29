@@ -34,6 +34,7 @@
     # =========================[ Line #1 ]=========================
     os_icon                 # os identifier
     rainbow_dir                     # current directory
+    tiny_clock              # الساعة في النافذة الصغيرة جداً
     vcs                     # git status
     # =========================[ Line #2 ]=========================
     newline                 # \n
@@ -107,7 +108,7 @@
     taskwarrior             # taskwarrior task count (https://taskwarrior.org/)
     per_directory_history   # Oh My Zsh per-directory-history local/global indicator
     # cpu_arch              # CPU architecture
-    time                    # current time
+    adaptive_time           # current time
     # =========================[ Line #2 ]=========================
     newline
     # ip                    # ip address and bandwidth usage for a specified network interface
@@ -1846,17 +1847,19 @@ typeset -g POWERLEVEL9K_CONFIG_FILE=${${(%):-%x}:a}
 #typeset -ga _rainbow_dir_colors=(87 204 79 215 183)      # Current
 #typeset -ga _rainbow_dir_colors=(204 209 215 221 229)  # Sunset
 # typeset -ga _rainbow_dir_colors=(33 39 45 51 87)       # Ocean
- typeset -ga _rainbow_dir_colors=(157 121 85 49 43)     # Aurora
+#typeset -ga _rainbow_dir_colors=(157 121 85 49 43)     # Aurora
 #typeset -ga _rainbow_dir_colors=(211 183 147 117 87)   # Cotton Candy
 # typeset -ga _rainbow_dir_colors=(205 170 135 99 69)    # Berry
 # typeset -ga _rainbow_dir_colors=(196 202 208 214 220)  # Fire
 #typeset -ga _rainbow_dir_colors=(82 118 154 190 226)   # Lime
+typeset -ga _rainbow_dir_colors=(210 223 193 159 183)  # Pastel
 # ===== END PALETTES =====
 
 # أيقونة النظام تاخد أول لون من الباليت المفعّلة
 typeset -g POWERLEVEL9K_OS_ICON_BACKGROUND=${_rainbow_dir_colors[1]}
 
-function prompt_rainbow_dir() {
+# يحسب أسماء الفولدرات على حسب عرض النافذة (بيتنادى مع كل prompt ومع كل تغيير حجم)
+function _rainbow_dir_fit() {
   emulate -L zsh
   local p=${PWD/#$HOME/\~}
   local -a parts
@@ -1867,13 +1870,74 @@ function prompt_rainbow_dir() {
   else
     parts=(${(s:/:)p})
   fi
-  local n=${#_rainbow_dir_colors} i=0 part text
-  for part in $parts; do
-    text=${part//\%/%%}
-    (( i == ${#parts} - 1 )) && text="%B${text}%b"
-    p10k segment -b ${_rainbow_dir_colors[(i + 1) % n + 1]} -f 232 -t "$text"
-    (( i++ ))
+  local -i n=${#parts} i k width room=$(( COLUMNS - 20 ))  # 8 للأيقونة والهامش + 12 للساعة
+  # الساعة بالثواني في الواسع، ومن غيرها في الضيق
+  typeset -g _clock_text='%D{%H:%M:%S}'
+  (( COLUMNS < 100 )) && _clock_text='%D{%H:%M}'
+  # في الصغير جداً: الساعة تتنقل جنب الفولدر على الشمال (اليمين بيستخبى)
+  typeset -g _clock_tiny='' _clock_right=$_clock_text
+  (( COLUMNS < 50 )) && { _clock_tiny=$_clock_text; _clock_right=''; room=$(( COLUMNS - 20 )) }  # 20 = الأيقونة والنقط والساعة
+  # أصغر من 30: من غير النقط علشان اسم الفولدر يبان
+  typeset -g _clock_dots=$_clock_tiny
+  (( COLUMNS < 30 )) && { _clock_dots=''; (( room += 4 )) }
+  # ضيق: كل فولدر (غير الحالي) يبقى أول حرف، من الشمال، لحد ما المسار يكفي
+  for (( i = 1; i <= n; i++ )); do
+    width=0
+    for (( k = 1; k <= n; k++ )); do (( width += ${(m)#parts[k]} + 3 )); done
+    (( width <= room || i == n )) && break
+    [[ $parts[i] == .* ]] && parts[i]=${parts[i][1,2]} || parts[i]=${parts[i][1]}
   done
+  # لسه مش مكفي: قص اسم الفولدر الحالي وسيب الحروف لو فاضل له 6 خانات على الأقل
+  if (( width > room )); then
+    local -i left=$(( ${#parts[n]} - (width - room) ))
+    if (( left < 6 )); then
+      # مفيش مكان للحروف: الفولدر الحالي لوحده
+      for (( i = 1; i < n; i++ )); do parts[i]=''; done
+      left=$(( room - 3 ))
+    fi
+    (( ${#parts[n]} > left && left > 1 )) && parts[n]="${parts[n][1,left-1]}…"
+  fi
+  typeset -ga _rainbow_dir_text=("${(@)parts//\%/%%}")
+}
+
+function prompt_rainbow_dir() {
+  emulate -L zsh
+  _rainbow_dir_fit
+  local -i i n=${#_rainbow_dir_text} c=${#_rainbow_dir_colors}
+  local ref
+  for (( i = 1; i <= n; i++ )); do
+    ref="\${_rainbow_dir_text[$i]}"
+    # -e: النص بيتقري وقت الرسم، و -c: الفولدر الفاضي بيستخبى
+    (( i == n )) && p10k segment -b ${_rainbow_dir_colors[i % c + 1]} -f 232 -e -c "$ref" -t "%B$ref%b" \
+                 || p10k segment -b ${_rainbow_dir_colors[i % c + 1]} -f 232 -e -c "$ref" -t "$ref"
+  done
+}
+
+function prompt_tiny_clock() {
+  _rainbow_dir_fit
+  # نقط فاصلة من غير خلفية، وبعدها الساعة
+  p10k segment -s DOTS -b '' -f 242 -e -c '${_clock_dots}' -t '··'
+  p10k segment -b 7 -f 0 -e -c '${_clock_tiny}' -t '${_clock_tiny}'
+}
+
+function instant_prompt_tiny_clock() {
+  prompt_tiny_clock
+}
+
+function prompt_adaptive_time() {
+  _rainbow_dir_fit
+  p10k segment -b 7 -f 0 -i $'\uF017' -e -c '${_clock_right}' -t '${_clock_right}'
+}
+
+function instant_prompt_adaptive_time() {
+  prompt_adaptive_time
+}
+
+# لما حجم النافذة يتغير: احسب من جديد وارسم الـ prompt الحالي
+function TRAPWINCH() {
+  (( $+functions[_rainbow_dir_fit] )) || return 0
+  _rainbow_dir_fit
+  zle && { zle clear-screen }
 }
 
 function instant_prompt_rainbow_dir() {
