@@ -1870,13 +1870,13 @@ function _rainbow_dir_fit() {
   else
     parts=(${(s:/:)p})
   fi
-  local -i n=${#parts} i k width room=$(( COLUMNS - 20 ))  # 8 للأيقونة والهامش + 12 للساعة
+  local -i n=${#parts} i k width room=$(( COLUMNS - 22 ))  # 8 للأيقونة والهامش + 12 للساعة
   # الساعة بالثواني في الواسع، ومن غيرها في الضيق
   typeset -g _clock_text='%D{%H:%M:%S}'
   (( COLUMNS < 100 )) && _clock_text='%D{%H:%M}'
   # في الصغير جداً: الساعة تتنقل جنب الفولدر على الشمال (اليمين بيستخبى)
   typeset -g _clock_tiny='' _clock_right=$_clock_text
-  (( COLUMNS < 50 )) && { _clock_tiny=$_clock_text; _clock_right=''; room=$(( COLUMNS - 20 )) }  # 20 = الأيقونة والنقط والساعة
+  (( COLUMNS < 50 )) && { _clock_tiny=$_clock_text; _clock_right=''; room=$(( COLUMNS - 22 )) }  # 20 = الأيقونة والنقط والساعة
   # أصغر من 30: من غير النقط علشان اسم الفولدر يبان
   typeset -g _clock_dots=$_clock_tiny
   (( COLUMNS < 30 )) && { _clock_dots=''; (( room += 4 )) }
@@ -1917,7 +1917,7 @@ function prompt_tiny_clock() {
   _rainbow_dir_fit
   # نقط فاصلة من غير خلفية، وبعدها الساعة
   p10k segment -s DOTS -b '' -f 242 -e -c '${_clock_dots}' -t '··'
-  p10k segment -b 7 -f 0 -e -c '${_clock_tiny}' -t '${_clock_tiny}'
+  p10k segment -b 7 -f 0 -i $'\uF017' -e -c '${_clock_tiny}' -t '${_clock_tiny}'
 }
 
 function instant_prompt_tiny_clock() {
@@ -1943,3 +1943,9 @@ function TRAPWINCH() {
 function instant_prompt_rainbow_dir() {
   prompt_rainbow_dir
 }
+
+# السهم قبل الساعة في النافذة الصغيرة: رمادي وطالع شمال
+typeset -g POWERLEVEL9K_TINY_CLOCK_DOTS_CONTENT_EXPANSION=$'·· %F{7}\uE0B2'
+typeset -g POWERLEVEL9K_TINY_CLOCK_DOTS_LEFT_RIGHT_WHITESPACE=''
+typeset -g POWERLEVEL9K_TINY_CLOCK_LEFT_SEGMENT_SEPARATOR=''
+(( ! $+functions[p10k] )) || p10k reload
