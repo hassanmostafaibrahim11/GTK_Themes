@@ -1937,7 +1937,7 @@ function instant_prompt_adaptive_time() {
 function TRAPWINCH() {
   (( $+functions[_rainbow_dir_fit] )) || return 0
   _rainbow_dir_fit
-  #   zle && { zle clear-screen }
+  zle && { zle clear-screen }
 }
 
 function instant_prompt_rainbow_dir() {
