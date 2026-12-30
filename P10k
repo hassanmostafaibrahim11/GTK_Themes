@@ -34,7 +34,8 @@
     # =========================[ Line #1 ]=========================
     os_icon                 # os identifier
     rainbow_dir                     # current directory
-    tiny_clock              # الساعة في النافذة الصغيرة جداً
+    clock_gap               # نقط بتبعد الساعة ناحية اليمين
+    adaptive_time           # الساعة
     vcs                     # git status
     # =========================[ Line #2 ]=========================
     newline                 # \n
@@ -108,9 +109,6 @@
     taskwarrior             # taskwarrior task count (https://taskwarrior.org/)
     per_directory_history   # Oh My Zsh per-directory-history local/global indicator
     # cpu_arch              # CPU architecture
-    adaptive_time           # current time
-    # =========================[ Line #2 ]=========================
-    newline
     # ip                    # ip address and bandwidth usage for a specified network interface
     # public_ip             # public IP address
     # proxy                 # system-wide http/https/ftp proxy
@@ -118,6 +116,15 @@
     # wifi                  # wifi speed
     # example               # example user-defined segment (see prompt_example function below)
   )
+
+  # مفيش prompt على اليمين خالص: أي حاجة على اليمين بتتكسر وقت التصغير.
+  # كل الأجزاء دي بتظهر على الشمال بعد المسار والساعة (ولما يكون ليها لازمة بس)
+  POWERLEVEL9K_LEFT_PROMPT_ELEMENTS=(
+    ${POWERLEVEL9K_LEFT_PROMPT_ELEMENTS[1,-3]}   # من غير newline و prompt_char
+    ${POWERLEVEL9K_RIGHT_PROMPT_ELEMENTS:#newline}
+    newline prompt_char
+  )
+  POWERLEVEL9K_RIGHT_PROMPT_ELEMENTS=()
 
   # Defines character set used by powerlevel10k. It's best to let `p10k configure` set it for you.
   typeset -g POWERLEVEL9K_MODE=nerdfont-v3
@@ -147,9 +154,9 @@
   typeset -g POWERLEVEL9K_MULTILINE_NEWLINE_PROMPT_PREFIX=
   typeset -g POWERLEVEL9K_MULTILINE_LAST_PROMPT_PREFIX=
   # Connect right prompt lines with these symbols.
-  typeset -g POWERLEVEL9K_MULTILINE_FIRST_PROMPT_SUFFIX='%238F─╮'
-  typeset -g POWERLEVEL9K_MULTILINE_NEWLINE_PROMPT_SUFFIX='%238F─┤'
-  typeset -g POWERLEVEL9K_MULTILINE_LAST_PROMPT_SUFFIX='%238F─╯'
+  typeset -g POWERLEVEL9K_MULTILINE_FIRST_PROMPT_SUFFIX=''
+  typeset -g POWERLEVEL9K_MULTILINE_NEWLINE_PROMPT_SUFFIX=''
+  typeset -g POWERLEVEL9K_MULTILINE_LAST_PROMPT_SUFFIX=''
 
 
 
@@ -157,7 +164,7 @@
   # '─'. The last two make it easier to see the alignment between left and right prompt and to
   # separate prompt from command output. You might want to set POWERLEVEL9K_PROMPT_ADD_NEWLINE=false
   # for more compact prompt if using this option.
-  typeset -g POWERLEVEL9K_MULTILINE_FIRST_PROMPT_GAP_CHAR='·'
+  typeset -g POWERLEVEL9K_MULTILINE_FIRST_PROMPT_GAP_CHAR=' '
   typeset -g POWERLEVEL9K_MULTILINE_FIRST_PROMPT_GAP_BACKGROUND=
   typeset -g POWERLEVEL9K_MULTILINE_NEWLINE_PROMPT_GAP_BACKGROUND=
   if [[ $POWERLEVEL9K_MULTILINE_FIRST_PROMPT_GAP_CHAR != ' ' ]]; then
@@ -1811,7 +1818,7 @@
   #   - always:   Trim down prompt when accepting a command line.
   #   - same-dir: Trim down prompt when accepting a command line unless this is the first command
   #               typed after changing current working directory.
-  typeset -g POWERLEVEL9K_TRANSIENT_PROMPT=off
+  typeset -g POWERLEVEL9K_TRANSIENT_PROMPT=always
 
   # Instant prompt mode.
   #
@@ -1870,16 +1877,11 @@ function _rainbow_dir_fit() {
   else
     parts=(${(s:/:)p})
   fi
-  local -i n=${#parts} i k width room=$(( COLUMNS - 22 ))  # 8 للأيقونة والهامش + 12 للساعة
-  # الساعة بالثواني في الواسع، ومن غيرها في الضيق
+  # المسار ياخد حوالي نص العرض، والباقي للنقط، علشان لو صغرت النافذة مايتكسرش على طول
+  local -i n=${#parts} i k width room=$(( COLUMNS * 55 / 100 - 14 ))  # 14 = الأيقونة والساعة
+  (( room < 8 )) && room=8
   typeset -g _clock_text='%D{%H:%M:%S}'
   (( COLUMNS < 100 )) && _clock_text='%D{%H:%M}'
-  # في الصغير جداً: الساعة تتنقل جنب الفولدر على الشمال (اليمين بيستخبى)
-  typeset -g _clock_tiny='' _clock_right=$_clock_text
-  (( COLUMNS < 50 )) && { _clock_tiny=$_clock_text; _clock_right=''; room=$(( COLUMNS - 22 )) }  # 20 = الأيقونة والنقط والساعة
-  # أصغر من 30: من غير النقط علشان اسم الفولدر يبان
-  typeset -g _clock_dots=$_clock_tiny
-  (( COLUMNS < 30 )) && { _clock_dots=''; (( room += 4 )) }
   # ضيق: كل فولدر (غير الحالي) يبقى أول حرف، من الشمال، لحد ما المسار يكفي
   for (( i = 1; i <= n; i++ )); do
     width=0
@@ -1898,6 +1900,20 @@ function _rainbow_dir_fit() {
     (( ${#parts[n]} > left && left > 1 )) && parts[n]="${parts[n][1,left-1]}…"
   fi
   typeset -ga _rainbow_dir_text=("${(@)parts//\%/%%}")
+
+  # طول النقط = المكان المطلوب للساعة ناقص اللي المسار والساعة واخدينه
+  local -i used=16 gap
+  (( COLUMNS >= 100 )) && used+=3
+  for (( k = 1; k <= n; k++ )); do
+    (( ${#parts[k]} )) && (( used += ${(m)#parts[k]} + 3 ))
+  done
+  [[ $EUID == 0 || -n $SSH_CONNECTION ]] && (( used += 10 ))   # مكان user@host
+  # الساعة عند 80% من العرض، ودايماً سايبين 16 خانة على الأقل فاضيين
+  local -i stop=$(( COLUMNS * 80 / 100 ))
+  (( stop > COLUMNS - 16 )) && stop=$(( COLUMNS - 16 ))
+  gap=$(( stop - used ))
+  typeset -g _clock_gap=''
+  (( gap > 0 )) && _clock_gap=${(l:gap::·:)}
 }
 
 function prompt_rainbow_dir() {
@@ -1913,20 +1929,25 @@ function prompt_rainbow_dir() {
   done
 }
 
-function prompt_tiny_clock() {
+# النقط بين المسار والساعة: الساعة بتقف عند حوالي 80% من العرض، مش على الحافة،
+# علشان يفضل فيه هامش ومايحصلش تكسير وقت التصغير. غيّر الرقم 80 في دالة _rainbow_dir_fit لو عاوزها أبعد أو أقرب
+function prompt_clock_gap() {
   _rainbow_dir_fit
-  # نقط فاصلة من غير خلفية، وبعدها الساعة
-  p10k segment -s DOTS -b '' -f 242 -e -c '${_clock_dots}' -t '··'
-  p10k segment -b 7 -f 0 -i $'\uF017' -e -c '${_clock_tiny}' -t '${_clock_tiny}'
+  p10k segment -b '' -f 238 -e -c '${_clock_gap}' -t $'${_clock_gap} %F{7}\uE0B2'
 }
 
-function instant_prompt_tiny_clock() {
-  prompt_tiny_clock
+function instant_prompt_clock_gap() {
+  prompt_clock_gap
 }
+
+typeset -g POWERLEVEL9K_CLOCK_GAP_LEFT_RIGHT_WHITESPACE=''
+typeset -g POWERLEVEL9K_CLOCK_GAP_LEFT_SEGMENT_SEPARATOR=''
+typeset -g POWERLEVEL9K_ADAPTIVE_TIME_LEFT_SEGMENT_SEPARATOR=''
+typeset -g POWERLEVEL9K_ADAPTIVE_TIME_LEFT_PROMPT_LAST_SEGMENT_END_SYMBOL=$'\uE0B4'
 
 function prompt_adaptive_time() {
   _rainbow_dir_fit
-  p10k segment -b 7 -f 0 -i $'\uF017' -e -c '${_clock_right}' -t '${_clock_right}'
+  p10k segment -b 7 -f 0 -i $'\uF017' -e -c '${_clock_text}' -t '${_clock_text}'
 }
 
 function instant_prompt_adaptive_time() {
@@ -1937,15 +1958,17 @@ function instant_prompt_adaptive_time() {
 function TRAPWINCH() {
   (( $+functions[_rainbow_dir_fit] )) || return 0
   _rainbow_dir_fit
-  zle && { zle clear-screen }
+  zle || return 0
+  # لو لسه ماكتبتش أي أمر: امسح وارسم المواصفات من جديد بالمقاس الجديد
+  if (( ${_fetch_live:-0} )); then
+    zle _fetch_redraw
+  else
+    zle reset-prompt   # من غير clear-screen علشان مايكررش السطور
+  fi
 }
 
 function instant_prompt_rainbow_dir() {
   prompt_rainbow_dir
 }
 
-# السهم قبل الساعة في النافذة الصغيرة: رمادي وطالع شمال
-typeset -g POWERLEVEL9K_TINY_CLOCK_DOTS_CONTENT_EXPANSION=$'·· %F{7}\uE0B2'
-typeset -g POWERLEVEL9K_TINY_CLOCK_DOTS_LEFT_RIGHT_WHITESPACE=''
-typeset -g POWERLEVEL9K_TINY_CLOCK_LEFT_SEGMENT_SEPARATOR=''
 (( ! $+functions[p10k] )) || p10k reload
